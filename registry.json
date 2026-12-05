@@ -1,8 +1,47 @@
 {
   "version": 1,
   "name": "Kanso Community Extensions",
-  "updated_at": "2026-12-05T23:41:01Z",
+  "updated_at": "2026-12-05T23:51:25Z",
   "extensions": [
+    {
+      "id": "acrcloud.recognition",
+      "name": "acrcloud.recognition",
+      "display_name": "ACRCloud Music Recognition",
+      "version": "1.0.0",
+      "description": "Recognizes music via ACRCloud Identify API v1 using 16 kHz PCM16 WAV audio and HMAC-SHA1 signed multipart requests.",
+      "runtime": "javascript",
+      "category": "music",
+      "tags": [],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/acrcloud.recognition.hifiext",
+      "sha256": "5270718d55bb55a8f22336f4f64df84f3b94858f8a30a535fe8b52f394d4688c",
+      "min_app_version": "1.0.0"
+    },
+    {
+      "id": "audd.recognition",
+      "name": "audd.recognition",
+      "display_name": "AudD Music Recognition",
+      "version": "1.0.0",
+      "description": "Recognizes music via AudD API using host-recorded 16 kHz PCM16 WAV audio. Supports optional or paid API tokens.",
+      "runtime": "javascript",
+      "category": "music",
+      "tags": [],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/audd.recognition.hifiext",
+      "sha256": "b35f5a1dd7bdff58a89dba587daa0d6d1750f99e7a1cb860046133104ec980a8",
+      "min_app_version": "1.0.0"
+    },
+    {
+      "id": "custom.recognition",
+      "name": "custom.recognition",
+      "display_name": "Custom Recognition Webhook",
+      "version": "1.0.0",
+      "description": "Sends 16 kHz PCM16 WAV audio as JSON to any custom cloud or self-hosted recognition HTTP endpoint.",
+      "runtime": "javascript",
+      "category": "music",
+      "tags": [],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/custom.recognition.hifiext",
+      "sha256": "1111d0b12990d7e5bfd393139dc94b155c68609da106b594faec4ead66bc7b54",
+      "min_app_version": "1.0.0"
+    },
     {
       "id": "example-provider",
       "name": "example-provider",
@@ -17,6 +56,32 @@
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/example-provider.hifiext",
       "sha256": "90e7b7d2fb2f678b1b25ed73a2c4eefcf6b4d061c2717bab142e4b59275eb7ef",
+      "min_app_version": "1.0.0"
+    },
+    {
+      "id": "shazam.recognition",
+      "name": "shazam.recognition",
+      "display_name": "Shazam Recognition",
+      "version": "1.0.0",
+      "description": "Recognizes music via Shazam Discovery API using host-generated shazam_sig_v1 audio fingerprints. No API key required.",
+      "runtime": "javascript",
+      "category": "music",
+      "tags": [],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/shazam.recognition.hifiext",
+      "sha256": "6aff304390db7cccb464b5ac827b3e9c01cddef7dec23c98869ff4378e50e9f7",
+      "min_app_version": "1.0.0"
+    },
+    {
+      "id": "yandex-music",
+      "name": "yandex-music",
+      "display_name": "Яндекс Музыка",
+      "version": "1.0.0",
+      "description": "Внешний плагин Яндекс Музыки с поддержкой Lossless FLAC, поиска по каталогу, страниц артистов, альбомов и текстов песен.",
+      "runtime": "javascript",
+      "category": "download",
+      "tags": [],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/yandex-music.hifiext",
+      "sha256": "699f0b0f55cffd9d9d29c4e91b4f4e8a8ecd6c4cb3c029c203ba91ad0f0bae23",
       "min_app_version": "1.0.0"
     }
   ]

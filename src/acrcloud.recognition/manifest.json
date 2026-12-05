@@ -1,0 +1,37 @@
+{
+  "id": "acrcloud.recognition",
+  "name": "ACRCloud Music Recognition",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "SonanceHiFi Community",
+  "description": "Recognizes music via ACRCloud Identify API v1 using 16 kHz PCM16 WAV audio and HMAC-SHA1 signed multipart requests.",
+  "roles": [
+    "recognition_provider"
+  ],
+  "recognitionInputFormat": "wav_pcm16_16k_base64",
+  "entryPoint": "index.js",
+  "settingsSchema": [
+    {
+      "key": "host",
+      "label": "ACRCloud Host",
+      "description": "Project endpoint host (e.g. identify-eu-west-1.acrcloud.com).",
+      "type": "TEXT",
+      "defaultValue": "identify-eu-west-1.acrcloud.com"
+    },
+    {
+      "key": "accessKey",
+      "label": "Access Key",
+      "description": "ACRCloud project Access Key.",
+      "type": "SECRET_TOKEN",
+      "authHelpUrl": "https://console.acrcloud.com/"
+    },
+    {
+      "key": "accessSecret",
+      "label": "Access Secret",
+      "description": "ACRCloud project Access Secret for HMAC-SHA1 signing.",
+      "type": "SECRET_TOKEN",
+      "authHelpUrl": "https://console.acrcloud.com/"
+    }
+  ]
+}

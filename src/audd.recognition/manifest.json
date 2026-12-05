@@ -1,0 +1,23 @@
+{
+  "id": "audd.recognition",
+  "name": "AudD Music Recognition",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "SonanceHiFi Community",
+  "description": "Recognizes music via AudD API using host-recorded 16 kHz PCM16 WAV audio. Supports optional or paid API tokens.",
+  "roles": [
+    "recognition_provider"
+  ],
+  "recognitionInputFormat": "wav_pcm16_16k_base64",
+  "entryPoint": "index.js",
+  "settingsSchema": [
+    {
+      "key": "apiKey",
+      "label": "AudD API Token",
+      "description": "API token from dashboard.audd.io (optional for limited trial, required for production usage).",
+      "type": "SECRET_TOKEN",
+      "authHelpUrl": "https://dashboard.audd.io/"
+    }
+  ]
+}

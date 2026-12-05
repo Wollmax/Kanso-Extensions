@@ -1,0 +1,28 @@
+{
+  "id": "custom.recognition",
+  "name": "Custom Recognition Webhook",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "SonanceHiFi Community",
+  "description": "Sends 16 kHz PCM16 WAV audio as JSON to any custom cloud or self-hosted recognition HTTP endpoint.",
+  "roles": [
+    "recognition_provider"
+  ],
+  "recognitionInputFormat": "wav_pcm16_16k_base64",
+  "entryPoint": "index.js",
+  "settingsSchema": [
+    {
+      "key": "endpointUrl",
+      "label": "Recognition Endpoint URL",
+      "description": "HTTP/HTTPS URL of your recognition service (POST JSON).",
+      "type": "TEXT"
+    },
+    {
+      "key": "apiKey",
+      "label": "Bearer API Token",
+      "description": "Optional Authorization Bearer token sent with each request.",
+      "type": "SECRET_TOKEN"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "yandex-music",
+  "name": "Яндекс Музыка",
+  "displayName": "Яндекс Музыка",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSLESS",
+  "category": "download",
+  "supportsLossless": true,
+  "supportsLyrics": true,
+  "supportsRelated": false,
+  "entryPoint": "index.js",
+  "author": "Sonance Community",
+  "description": "Внешний плагин Яндекс Музыки с поддержкой Lossless FLAC, поиска по каталогу, страниц артистов, альбомов и текстов песен.",
+  "settingsSchema": [
+    {
+      "key": "oauth_token",
+      "label": "OAuth-токен Яндекс Музыки",
+      "description": "Откройте ссылку авторизации и вставьте токен или полный URL перенаправления с access_token=...",
+      "type": "SECRET_TOKEN",
+      "authHelpUrl": "https://oauth.yandex.ru/authorize?response_type=token&client_id=23cabbbdc6cd418abb4b39c32c41195d",
+      "tokenRegex": "access_token=([^&]+)"
+    },
+    {
+      "key": "prefer_flac",
+      "label": "Предпочитать Lossless FLAC",
+      "description": "Запрашивать lossless FLAC через /get-file-info перед фоллбэком на MP3/AAC.",
+      "type": "BOOLEAN",
+      "defaultValue": "true",
+      "default": true
+    }
+  ]
+}

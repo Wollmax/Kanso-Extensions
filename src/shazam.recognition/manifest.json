@@ -1,0 +1,15 @@
+{
+  "id": "shazam.recognition",
+  "name": "Shazam Recognition",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "SonanceHiFi Community",
+  "description": "Recognizes music via Shazam Discovery API using host-generated shazam_sig_v1 audio fingerprints. No API key required.",
+  "roles": [
+    "recognition_provider"
+  ],
+  "recognitionInputFormat": "shazam_sig_v1",
+  "entryPoint": "index.js",
+  "settingsSchema": []
+}
