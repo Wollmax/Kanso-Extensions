@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Kanso Community Extensions",
-  "updated_at": "2026-12-05T23:51:25Z",
+  "updated_at": "2026-12-05T23:51:35Z",
   "extensions": [
     {
       "id": "acrcloud.recognition",
@@ -13,7 +13,7 @@
       "category": "music",
       "tags": [],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/acrcloud.recognition.hifiext",
-      "sha256": "5270718d55bb55a8f22336f4f64df84f3b94858f8a30a535fe8b52f394d4688c",
+      "sha256": "b913ac5bdafc234113b49a2338e46724c2f32f355a286c60e112b64762829ecc",
       "min_app_version": "1.0.0"
     },
     {
@@ -26,7 +26,7 @@
       "category": "music",
       "tags": [],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/audd.recognition.hifiext",
-      "sha256": "b35f5a1dd7bdff58a89dba587daa0d6d1750f99e7a1cb860046133104ec980a8",
+      "sha256": "b84763db74f7154a04a3d961479d4413eb4ad1f315b958920fdb7a432a21a627",
       "min_app_version": "1.0.0"
     },
     {
@@ -39,7 +39,7 @@
       "category": "music",
       "tags": [],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/custom.recognition.hifiext",
-      "sha256": "1111d0b12990d7e5bfd393139dc94b155c68609da106b594faec4ead66bc7b54",
+      "sha256": "6a68f2dc33df2d9f8549656cd218afe43cf0073f62936a297508a179d5834f11",
       "min_app_version": "1.0.0"
     },
     {
@@ -55,7 +55,7 @@
         "lossless"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/example-provider.hifiext",
-      "sha256": "90e7b7d2fb2f678b1b25ed73a2c4eefcf6b4d061c2717bab142e4b59275eb7ef",
+      "sha256": "a135f8bbd1a01010bf1988580ab1c005e2755081133a0276803520bfccfeefd4",
       "min_app_version": "1.0.0"
     },
     {
@@ -68,7 +68,7 @@
       "category": "music",
       "tags": [],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/shazam.recognition.hifiext",
-      "sha256": "6aff304390db7cccb464b5ac827b3e9c01cddef7dec23c98869ff4378e50e9f7",
+      "sha256": "a116b0e709cb9a4f12cc36b16aa6fae9d226a670a2d4380a02910e93e18cc971",
       "min_app_version": "1.0.0"
     },
     {
@@ -81,7 +81,7 @@
       "category": "download",
       "tags": [],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/yandex-music.hifiext",
-      "sha256": "699f0b0f55cffd9d9d29c4e91b4f4e8a8ecd6c4cb3c029c203ba91ad0f0bae23",
+      "sha256": "af5ae60a517a3236488e390f888853f2e0b3d61dd6dd7cf30c91f727f64f224b",
       "min_app_version": "1.0.0"
     }
   ]
