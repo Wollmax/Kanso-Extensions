@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "Kanso Community Extensions",
+  "updated_at": "2026-12-05T23:41:01Z",
+  "extensions": [
+    {
+      "id": "example-provider",
+      "name": "example-provider",
+      "display_name": "Example Provider",
+      "version": "1.0.0",
+      "description": "Minimal template extension demonstrating search, metadata, and stream resolution for Kanso.",
+      "runtime": "javascript",
+      "category": "music",
+      "tags": [
+        "template",
+        "lossless"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/example-provider.hifiext",
+      "sha256": "90e7b7d2fb2f678b1b25ed73a2c4eefcf6b4d061c2717bab142e4b59275eb7ef",
+      "min_app_version": "1.0.0"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "example-provider",
+  "name": "Example Provider",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "runtime": "javascript",
+  "category": "music",
+  "qualityTier": "LOSSLESS",
+  "author": "Kanso Community",
+  "description": "Minimal template extension demonstrating search, metadata, and stream resolution for Kanso.",
+  "tags": ["template", "lossless"],
+  "minAppVersion": "1.0.0",
+  "entryPoint": "index.js",
+  "roles": [
+    "metadata_provider",
+    "search_provider",
+    "download_provider",
+    "lyrics_provider"
+  ],
+  "supportsSearch": true,
+  "supportsDownload": true,
+  "supportsLyrics": true,
+  "supportsRelated": true,
+  "permissions": {
+    "network": ["api.example.com", "cdn.example.com"],
+    "allowHttp": false
+  },
+  "settingsSchema": [
+    {
+      "key": "apiBaseUrl",
+      "label": "API Base URL",
+      "description": "Base HTTPS endpoint of the upstream catalog.",
+      "type": "TEXT",
+      "defaultValue": "https://api.example.com"
+    },
+    {
+      "key": "apiToken",
+      "label": "API Token",
+      "description": "Optional bearer token stored in Android Keystore.",
+      "type": "SECRET_TOKEN"
+    }
+  ]
+}
