@@ -1,0 +1,23 @@
+{
+    "id":  "genius.lyrics",
+    "name":  "Genius Lyrics",
+    "version":  "1.0.0",
+    "abiVersion":  1,
+    "qualityTier":  "LOSSY",
+    "author":  "Kanso Community",
+    "description":  "Plain-text lyrics fallback via Genius search API and HTML container extraction (great for rap, indie, and local releases).",
+    "roles":  [
+                  "lyrics_provider"
+              ],
+    "supportsLyrics":  true,
+    "entryPoint":  "index.js",
+    "settingsSchema":  [
+
+                       ],
+    "category":  "lyrics",
+    "tags":  [
+                 "lyrics",
+                 "plain"
+             ],
+    "minAppVersion":  "3.2.1"
+}

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Kanso Community Extensions",
-  "updated_at": "2026-12-06T17:36:56Z",
+  "updated_at": "2026-12-06T23:06:21Z",
   "extensions": [
     {
       "id": "acrcloud.recognition",
@@ -57,6 +57,73 @@
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/example-provider.hifiext",
       "sha256": "a135f8bbd1a01010bf1988580ab1c005e2755081133a0276803520bfccfeefd4",
       "min_app_version": "1.0.0"
+    },
+    {
+      "id": "genius.lyrics",
+      "name": "genius.lyrics",
+      "display_name": "Genius Lyrics",
+      "version": "1.0.0",
+      "description": "Plain-text lyrics fallback via Genius search API and HTML container extraction (great for rap, indie, and local releases).",
+      "runtime": "javascript",
+      "category": "lyrics",
+      "tags": [
+        "lyrics",
+        "plain"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/genius.lyrics.hifiext",
+      "sha256": "21043d2f10ea8262b4841572a58a0e9eba71c3c5daea9fe48e0aea9b01eaae37",
+      "min_app_version": "3.2.1"
+    },
+    {
+      "id": "lyricsplus.lyrics",
+      "name": "lyricsplus.lyrics",
+      "display_name": "LyricsPlus / YouLyPlus",
+      "version": "1.0.0",
+      "description": "Fetches word-synced and line-synced lyrics from the public LyricsPlus / YouLyPlus API.",
+      "runtime": "javascript",
+      "category": "lyrics",
+      "tags": [
+        "lyrics",
+        "enhanced-lrc",
+        "synced"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/lyricsplus.lyrics.hifiext",
+      "sha256": "49797b340e39f6656be622e5959df6378cf7f0e685b5ee2a5c208e1ea4e017a7",
+      "min_app_version": "3.2.1"
+    },
+    {
+      "id": "musixmatch.lyrics",
+      "name": "musixmatch.lyrics",
+      "display_name": "Musixmatch Lyrics",
+      "version": "1.0.0",
+      "description": "Fetches RichSync (Enhanced LRC), synced LRC, and plain lyrics from Musixmatch with cached anonymous token and rate-limit backoff.",
+      "runtime": "javascript",
+      "category": "lyrics",
+      "tags": [
+        "lyrics",
+        "richsync",
+        "synced"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/musixmatch.lyrics.hifiext",
+      "sha256": "45085196462f414a57e5f5975942c9df140f7aff866ebf43de65fde9de74f630",
+      "min_app_version": "3.2.1"
+    },
+    {
+      "id": "netease.lyrics",
+      "name": "netease.lyrics",
+      "display_name": "NetEase Cloud Music Lyrics",
+      "version": "1.0.0",
+      "description": "Searches NetEase Cloud Music for synced LRC and word-synced YRC lyrics converted to Enhanced LRC.",
+      "runtime": "javascript",
+      "category": "lyrics",
+      "tags": [
+        "lyrics",
+        "enhanced-lrc",
+        "synced"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/netease.lyrics.hifiext",
+      "sha256": "1de33a2ce987aa829d7044cd17ff1c40109481c2ef7a3cb6d20760834fc7c781",
+      "min_app_version": "3.2.1"
     },
     {
       "id": "shazam.recognition",

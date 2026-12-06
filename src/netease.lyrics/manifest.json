@@ -1,0 +1,24 @@
+{
+    "id":  "netease.lyrics",
+    "name":  "NetEase Cloud Music Lyrics",
+    "version":  "1.0.0",
+    "abiVersion":  1,
+    "qualityTier":  "LOSSY",
+    "author":  "Kanso Community",
+    "description":  "Searches NetEase Cloud Music for synced LRC and word-synced YRC lyrics converted to Enhanced LRC.",
+    "roles":  [
+                  "lyrics_provider"
+              ],
+    "supportsLyrics":  true,
+    "entryPoint":  "index.js",
+    "settingsSchema":  [
+
+                       ],
+    "category":  "lyrics",
+    "tags":  [
+                 "lyrics",
+                 "enhanced-lrc",
+                 "synced"
+             ],
+    "minAppVersion":  "3.2.1"
+}

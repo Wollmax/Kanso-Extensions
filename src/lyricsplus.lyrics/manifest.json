@@ -1,0 +1,24 @@
+{
+    "id":  "lyricsplus.lyrics",
+    "name":  "LyricsPlus / YouLyPlus",
+    "version":  "1.0.0",
+    "abiVersion":  1,
+    "qualityTier":  "LOSSY",
+    "author":  "Kanso Community",
+    "description":  "Fetches word-synced and line-synced lyrics from the public LyricsPlus / YouLyPlus API.",
+    "roles":  [
+                  "lyrics_provider"
+              ],
+    "supportsLyrics":  true,
+    "entryPoint":  "index.js",
+    "settingsSchema":  [
+
+                       ],
+    "category":  "lyrics",
+    "tags":  [
+                 "lyrics",
+                 "enhanced-lrc",
+                 "synced"
+             ],
+    "minAppVersion":  "3.2.1"
+}
