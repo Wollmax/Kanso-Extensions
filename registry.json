@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Kanso Community Extensions",
-  "updated_at": "2026-12-06T23:06:21Z",
+  "updated_at": "2026-12-06T23:06:30Z",
   "extensions": [
     {
       "id": "acrcloud.recognition",
@@ -71,7 +71,7 @@
         "plain"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/genius.lyrics.hifiext",
-      "sha256": "21043d2f10ea8262b4841572a58a0e9eba71c3c5daea9fe48e0aea9b01eaae37",
+      "sha256": "bac27150d1fa324c74197286123b5f64d19ddda9836b0f7f53267f4245ae829c",
       "min_app_version": "3.2.1"
     },
     {
@@ -88,7 +88,7 @@
         "synced"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/lyricsplus.lyrics.hifiext",
-      "sha256": "49797b340e39f6656be622e5959df6378cf7f0e685b5ee2a5c208e1ea4e017a7",
+      "sha256": "fe4aeaf7bb1e0b09f8ede7f9f3dd39248f7ac291612c6854855dffff7ba864e9",
       "min_app_version": "3.2.1"
     },
     {
@@ -105,7 +105,7 @@
         "synced"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/musixmatch.lyrics.hifiext",
-      "sha256": "45085196462f414a57e5f5975942c9df140f7aff866ebf43de65fde9de74f630",
+      "sha256": "51517f052a15aca1019b83f083996ab807a707f9cd16ed7608e815781535beb9",
       "min_app_version": "3.2.1"
     },
     {
@@ -122,7 +122,7 @@
         "synced"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/netease.lyrics.hifiext",
-      "sha256": "1de33a2ce987aa829d7044cd17ff1c40109481c2ef7a3cb6d20760834fc7c781",
+      "sha256": "edb942aa7700921b2e0a3635bb49568bf4aae7a17b9f1ed4dcda64049a00e8c8",
       "min_app_version": "3.2.1"
     },
     {
