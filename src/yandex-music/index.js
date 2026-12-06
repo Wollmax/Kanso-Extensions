@@ -164,6 +164,51 @@ function buildTitleWithVersion(title, version) {
     return base + " (" + ver + ")";
 }
 
+function extractGenres(rawTrack, albumObj, fallbackAlbum) {
+    const seen = {};
+    const out = [];
+    function pushGenre(val) {
+        if (!val) return;
+        if (Array.isArray(val)) {
+            for (let i = 0; i < val.length; i++) {
+                pushGenre(val[i]);
+            }
+            return;
+        }
+        if (typeof val === "object") {
+            pushGenre(val.name || val.title || val.genre || val.tag || val.label);
+            return;
+        }
+        const parts = String(val).split(/[,;|]/);
+        for (let i = 0; i < parts.length; i++) {
+            const clean = parts[i].trim();
+            if (!clean) continue;
+            const key = clean.toLowerCase();
+            if (!seen[key]) {
+                seen[key] = true;
+                out.push(clean);
+            }
+        }
+    }
+    if (rawTrack) {
+        pushGenre(rawTrack.genres);
+        pushGenre(rawTrack.genre);
+        if (Array.isArray(rawTrack.albums) && rawTrack.albums.length > 0 && rawTrack.albums[0]) {
+            pushGenre(rawTrack.albums[0].genres);
+            pushGenre(rawTrack.albums[0].genre);
+        }
+    }
+    if (albumObj) {
+        pushGenre(albumObj.genres);
+        pushGenre(albumObj.genre);
+    }
+    if (fallbackAlbum) {
+        pushGenre(fallbackAlbum.genres);
+        pushGenre(fallbackAlbum.genre);
+    }
+    return out;
+}
+
 function mapTrack(rawTrack, fallbackAlbum, fallbackArtistName, fallbackArtistId, fallbackTrackNumber) {
     if (!rawTrack || rawTrack.id === undefined || rawTrack.id === null) return null;
     const title = buildTitleWithVersion(rawTrack.title || rawTrack.name, rawTrack.version);
@@ -200,6 +245,12 @@ function mapTrack(rawTrack, fallbackAlbum, fallbackArtistName, fallbackArtistId,
     if (albumExternalId) out.albumExternalId = albumExternalId;
     if (trackNumber && trackNumber > 0) out.trackNumber = trackNumber;
     if (coverUri) out.coverUri = coverUri;
+    const releaseYear = extractReleaseYear(rawTrack) || extractReleaseYear(albumObj);
+    if (releaseYear) out.releaseYear = releaseYear;
+    const rawIsrc = rawTrack.isrc ? String(rawTrack.isrc).trim().toUpperCase() : "";
+    if (rawIsrc) out.isrc = rawIsrc;
+    const genres = extractGenres(rawTrack, albumObj, fallbackAlbum);
+    if (genres.length > 0) out.genres = genres;
     if (losslessPreferred) out.codec = "FLAC";
     return out;
 }
@@ -421,14 +472,23 @@ async function resolveLosslessViaGetFileInfo(trackId) {
     }
 
     const transport = String(info.transport || "").trim().toLowerCase();
-    if (transport === "encraw" && info.key) {
+    const cleanKey = info.key !== undefined && info.key !== null
+        ? String(info.key).replace(/\s+/g, "").trim().toLowerCase()
+        : "";
+    if (transport === "encraw" && cleanKey) {
         const resolved = {
             url: String(info.url),
             streamType: "PROGRESSIVE",
-            codec: "flac",
+            codec: normalizeCodec(info.codec) || "flac",
             encryptionType: "AES_CTR",
-            encryptionKeyHex: String(info.key)
+            encryptionKeyHex: cleanKey
         };
+        const cleanIv = info.iv !== undefined && info.iv !== null
+            ? String(info.iv).replace(/\s+/g, "").trim().toLowerCase()
+            : "";
+        if (cleanIv) {
+            resolved.encryptionIvHex = cleanIv;
+        }
         const bitrate = positiveIntOrUndefined(info.bitrate);
         if (bitrate) resolved.bitrateKbps = bitrate;
         return resolved;
@@ -504,6 +564,194 @@ async function fetchLyricsWithFormat(trackId, format) {
     }
     const text = String(textResp.body).trim();
     return text ? text : null;
+}
+
+const NON_ALNUM_UNICODE_RE = (function () {
+    try {
+        return new RegExp("[^\\p{L}\\p{N}]+", "gu");
+    } catch (_e) {
+        return /[\s.,!?;:"'()\[\]{}\-_/\\|@#$%^&*+=~`<>«»—–…]+/g;
+    }
+})();
+
+function normalizeMatchText(input) {
+    return String(input || "")
+        .toLowerCase()
+        .replace(/ё/g, "е")
+        .replace(NON_ALNUM_UNICODE_RE, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+}
+
+function stripFeatFromTitle(rawTitle) {
+    return String(rawTitle || "")
+        .replace(/\s*[\(\[]\s*(?:feat\.?|ft\.?|featuring)\b[^\)\]]*[\)\]]/gi, " ")
+        .replace(/\s+(?:feat\.?|ft\.?|featuring)\s+.+$/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function extractPrimaryArtistName(rawArtist) {
+    const trimmed = String(rawArtist || "").trim();
+    if (!trimmed) return "";
+    const withoutFeat = trimmed.split(/\s+(?:feat\.?|ft\.?|featuring)\s+/i)[0].trim();
+    const firstComma = withoutFeat.split(/[,;]/)[0].trim();
+    return firstComma || trimmed;
+}
+
+function splitAllArtistsNormalized(rawArtist) {
+    const trimmed = String(rawArtist || "").trim();
+    if (!trimmed) return [];
+    const parts = trimmed.split(/(?:\s+(?:feat\.?|ft\.?|featuring)\s+|[,;])/i);
+    const out = [];
+    for (let i = 0; i < parts.length; i++) {
+        const norm = normalizeMatchText(parts[i]);
+        if (norm) out.push(norm);
+    }
+    return out;
+}
+
+function extractVariantSignature(rawTitle) {
+    const lower = String(rawTitle || "").toLowerCase().replace(/ё/g, "е");
+    const remix = /\b(?:remix|ремикс|rmx)\b/i.test(lower) ? "1" : "0";
+    const live = /\b(?:live|лайв|концерт)\b/i.test(lower) ? "1" : "0";
+    const acoustic = /\b(?:acoustic|акустик[а-я]*)\b/i.test(lower) ? "1" : "0";
+    const slowed = /\bslowed\b/i.test(lower) ? "1" : "0";
+    const sped = /\b(?:sped(?:\s*up)?|speed\s*up)\b/i.test(lower) ? "1" : "0";
+    return remix + live + acoustic + slowed + sped;
+}
+
+function isSameTrackMatch(titleA, artistA, durationMsA, titleB, artistB, durationMsB) {
+    if (extractVariantSignature(titleA) !== extractVariantSignature(titleB)) {
+        return false;
+    }
+    const normTitleA = normalizeMatchText(stripFeatFromTitle(titleA));
+    const normTitleB = normalizeMatchText(stripFeatFromTitle(titleB));
+    if (!normTitleA || !normTitleB || normTitleA !== normTitleB) {
+        return false;
+    }
+    const normPrimaryA = normalizeMatchText(extractPrimaryArtistName(artistA));
+    const normPrimaryB = normalizeMatchText(extractPrimaryArtistName(artistB));
+    if (!normPrimaryA || !normPrimaryB) {
+        return false;
+    }
+    let artistMatches = normPrimaryA === normPrimaryB;
+    if (!artistMatches) {
+        const listA = splitAllArtistsNormalized(artistA);
+        const listB = splitAllArtistsNormalized(artistB);
+        artistMatches = listB.indexOf(normPrimaryA) >= 0 || listA.indexOf(normPrimaryB) >= 0;
+    }
+    if (!artistMatches) {
+        return false;
+    }
+    const dA = Number(durationMsA || 0);
+    const dB = Number(durationMsB || 0);
+    if (dA > 0 && dB > 0 && Math.abs(dA - dB) > 15000) {
+        return false;
+    }
+    return true;
+}
+
+function isAuthError(err) {
+    const msg = err && err.message ? String(err.message) : String(err || "");
+    return msg.indexOf("HTTP 401") >= 0 ||
+        msg.indexOf("HTTP 403") >= 0 ||
+        msg.indexOf("OAuth-токен") >= 0 ||
+        msg.indexOf("Ошибка авторизации") >= 0;
+}
+
+async function resolveSeedToYandexTrackId(seed) {
+    if (!seed) return null;
+    const nativeId = seed.externalId ? String(seed.externalId).trim() : "";
+    const providerId = seed.providerId ? String(seed.providerId).trim() : "";
+    if (nativeId && (!providerId || providerId === "yandex-music")) {
+        return nativeId;
+    }
+
+    const cleanTitle = stripFeatFromTitle(seed.title || "");
+    const rawTitle = cleanTitle || String(seed.title || "").trim();
+    const primaryArtist = extractPrimaryArtistName(seed.artist || "");
+    const query = (rawTitle + (primaryArtist ? " " + primaryArtist : "")).trim();
+    if (!query) return null;
+
+    const searchRes = await performSearch(query, "track", 0);
+    const candidates = (searchRes && Array.isArray(searchRes.tracks)) ? searchRes.tracks : [];
+    const seedIsrc = seed.isrc ? String(seed.isrc).trim().toUpperCase() : "";
+    const seedDuration = seed.durationMs ? Number(seed.durationMs) : 0;
+
+    if (seedIsrc) {
+        for (let i = 0; i < candidates.length; i++) {
+            const c = candidates[i];
+            if (c && c.isrc && String(c.isrc).trim().toUpperCase() === seedIsrc) {
+                return c.externalId;
+            }
+        }
+    }
+    for (let i = 0; i < candidates.length; i++) {
+        const c = candidates[i];
+        if (!c || !c.externalId) continue;
+        if (isSameTrackMatch(seed.title, seed.artist, seedDuration, c.title, c.artist, c.durationMs)) {
+            return c.externalId;
+        }
+    }
+    return null;
+}
+
+async function fetchRelatedForYandexTrackId(trackId) {
+    const encodedId = encodeURIComponent(String(trackId));
+    const collected = [];
+    const seenRawIds = {};
+    let similarFailed = null;
+
+    function pushRawTrack(rawTrack) {
+        if (!rawTrack || rawTrack.id === undefined || rawTrack.id === null) return;
+        const idStr = String(rawTrack.id).trim();
+        if (!idStr || seenRawIds[idStr]) return;
+        seenRawIds[idStr] = true;
+        collected.push(rawTrack);
+    }
+
+    try {
+        const simData = await apiGetJson("/tracks/" + encodedId + "/similar");
+        const similarList = (simData && simData.result && Array.isArray(simData.result.similarTracks))
+            ? simData.result.similarTracks
+            : [];
+        for (let i = 0; i < similarList.length; i++) {
+            pushRawTrack(similarList[i]);
+        }
+    } catch (err) {
+        if (isAuthError(err)) throw err;
+        similarFailed = err;
+        host.log("WARN", "Failed /tracks/" + trackId + "/similar: " + (err && err.message ? err.message : err));
+    }
+
+    if (collected.length < 5) {
+        try {
+            const rotorData = await apiGetJson("/rotor/station/track:" + encodedId + "/tracks");
+            const sequence = (rotorData && rotorData.result && Array.isArray(rotorData.result.sequence))
+                ? rotorData.result.sequence
+                : [];
+            for (let i = 0; i < sequence.length; i++) {
+                const item = sequence[i];
+                if (item && item.track) {
+                    pushRawTrack(item.track);
+                }
+            }
+        } catch (err) {
+            if (isAuthError(err)) throw err;
+            host.log("WARN", "Failed /rotor/station/track:" + trackId + "/tracks: " + (err && err.message ? err.message : err));
+            if (similarFailed && collected.length === 0) {
+                throw err;
+            }
+        }
+    }
+
+    const mapped = [];
+    for (let i = 0; i < collected.length; i++) {
+        const track = mapTrack(collected[i]);
+        if (track) mapped.push(track);
+    }
+    return mapped;
 }
 
 const Plugin = {
@@ -676,5 +924,108 @@ const Plugin = {
         }
 
         return await resolveFallbackViaDownloadInfo(cleanId);
+    },
+
+    async getRelatedTracks(seeds, options) {
+        requireOAuthToken();
+        if (!Array.isArray(seeds) || seeds.length === 0) {
+            return [];
+        }
+
+        const rawLimit = options && options.limit !== undefined ? Number(options.limit) : 25;
+        const safeLimit = Math.max(1, Math.min(50, Math.floor(isFinite(rawLimit) && rawLimit > 0 ? rawLimit : 25)));
+
+        const excludedIds = {};
+        const excludedIsrcs = {};
+        for (let i = 0; i < seeds.length; i++) {
+            const s = seeds[i];
+            if (!s) continue;
+            const extId = s.externalId ? String(s.externalId).trim() : "";
+            const provId = s.providerId ? String(s.providerId).trim() : "";
+            if (extId && (!provId || provId === "yandex-music")) {
+                excludedIds[extId] = true;
+            }
+            const isrc = s.isrc ? String(s.isrc).trim().toUpperCase() : "";
+            if (isrc) {
+                excludedIsrcs[isrc] = true;
+            }
+        }
+
+        const boundedSeeds = seeds.slice(0, 4);
+        const perSeedLists = [];
+        let firstError = null;
+        let anySucceeded = false;
+
+        for (let i = 0; i < boundedSeeds.length; i++) {
+            const seed = boundedSeeds[i];
+            if (!seed) continue;
+            try {
+                const yandexTrackId = await resolveSeedToYandexTrackId(seed);
+                if (!yandexTrackId) {
+                    anySucceeded = true;
+                    continue;
+                }
+                excludedIds[yandexTrackId] = true;
+                const tracks = await fetchRelatedForYandexTrackId(yandexTrackId);
+                anySucceeded = true;
+                if (tracks.length > 0) {
+                    perSeedLists.push(tracks);
+                }
+            } catch (err) {
+                if (isAuthError(err)) {
+                    throw err;
+                }
+                if (!firstError) {
+                    firstError = err;
+                }
+                host.log("WARN", "getRelatedTracks seed failed: " + (err && err.message ? err.message : err));
+            }
+        }
+
+        if (!anySucceeded && firstError) {
+            throw firstError;
+        }
+
+        function isExcludedCandidate(track) {
+            if (!track || !track.externalId) return true;
+            if (excludedIds[track.externalId]) return true;
+            if (track.isrc && excludedIsrcs[String(track.isrc).trim().toUpperCase()]) return true;
+            for (let i = 0; i < seeds.length; i++) {
+                const s = seeds[i];
+                if (!s) continue;
+                if (isSameTrackMatch(s.title, s.artist, s.durationMs, track.title, track.artist, track.durationMs)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        const result = [];
+        const seenOutputIds = {};
+        const cursors = new Array(perSeedLists.length);
+        for (let i = 0; i < cursors.length; i++) {
+            cursors[i] = 0;
+        }
+
+        while (result.length < safeLimit) {
+            let addedInRound = false;
+            for (let sIdx = 0; sIdx < perSeedLists.length; sIdx++) {
+                const list = perSeedLists[sIdx];
+                while (cursors[sIdx] < list.length) {
+                    const candidate = list[cursors[sIdx]];
+                    cursors[sIdx]++;
+                    if (isExcludedCandidate(candidate)) continue;
+                    if (seenOutputIds[candidate.externalId]) continue;
+                    seenOutputIds[candidate.externalId] = true;
+                    result.push(candidate);
+                    addedInRound = true;
+                    break;
+                }
+                if (result.length >= safeLimit) break;
+            }
+            if (!addedInRound) break;
+        }
+
+        return result;
     }
 };
