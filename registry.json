@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Kanso Community Extensions",
-  "updated_at": "2026-12-06T23:30:47Z",
+  "updated_at": "2026-12-06T23:31:05Z",
   "extensions": [
     {
       "id": "acrcloud.recognition",
@@ -148,7 +148,7 @@
       "category": "download",
       "tags": [],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/yandex-music.hifiext",
-      "sha256": "3395db09a89487e2bdd7fdcd97a5e06187549b51c91c5bfdd6ec192e2ef14268",
+      "sha256": "1938f8513bea2d180b8e1726066e106db087aef265d57917e45b38a89d79c4fe",
       "min_app_version": "1.0.0"
     }
   ]
