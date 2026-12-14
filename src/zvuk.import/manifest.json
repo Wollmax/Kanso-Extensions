@@ -1,0 +1,37 @@
+{
+  "id": "zvuk.import",
+  "name": "Zvuk Import",
+  "displayName": "Звук (Импорт)",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSLESS",
+  "category": "music",
+  "tags": [
+    "import",
+    "zvuk",
+    "playlist",
+    "likes"
+  ],
+  "roles": [
+    "library_import_provider"
+  ],
+  "supportsSearch": false,
+  "supportsDownload": false,
+  "supportsLibraryImport": true,
+  "importDomains": [
+    "zvuk.com",
+    "sber-zvuk.com"
+  ],
+  "entryPoint": "index.js",
+  "author": "Kanso Community",
+  "description": "Импорт публичных плейлистов и личной коллекции («Мне нравится» и плейлисты) из сервиса Звук (СберЗвук).",
+  "settingsSchema": [
+    {
+      "key": "x_auth_token",
+      "label": "X-Auth-Token Звука",
+      "description": "Токен сессии из cookie/заголовка x-auth-token на zvuk.com (нужен для вкладки «Аккаунт» и приватных плейлистов).",
+      "type": "SECRET_TOKEN",
+      "authHelpUrl": "https://zvuk.com"
+    }
+  ]
+}

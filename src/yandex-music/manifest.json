@@ -2,7 +2,7 @@
   "id": "yandex-music",
   "name": "Яндекс Музыка",
   "displayName": "Яндекс Музыка",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "abiVersion": 1,
   "qualityTier": "LOSSLESS",
   "category": "download",
@@ -11,7 +11,8 @@
     "search_provider",
     "download_provider",
     "lyrics_provider",
-    "recommendation_provider"
+    "recommendation_provider",
+    "library_import_provider"
   ],
   "capabilities": {
     "relatedTracks": true
@@ -22,6 +23,13 @@
   "supportsLyrics": true,
   "supportsRelated": true,
   "supportsRelatedTracks": true,
+  "supportsLibraryImport": true,
+  "importDomains": [
+    "music.yandex.ru",
+    "music.yandex.com",
+    "music.yandex.by",
+    "music.yandex.kz"
+  ],
   "entryPoint": "index.js",
   "author": "Kanso Community",
   "description": "Внешний плагин Яндекс Музыки с поддержкой Lossless FLAC, поиска по каталогу, страниц артистов, альбомов, текстов песен и рекомендаций «Волны».",

@@ -1,0 +1,39 @@
+{
+  "id": "vk.import",
+  "name": "VK Music Import",
+  "displayName": "VK Музыка (Импорт)",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "category": "music",
+  "tags": [
+    "import",
+    "vk",
+    "playlist",
+    "likes"
+  ],
+  "roles": [
+    "library_import_provider"
+  ],
+  "supportsSearch": false,
+  "supportsDownload": false,
+  "supportsLibraryImport": true,
+  "importDomains": [
+    "vk.com",
+    "m.vk.com",
+    "vk.ru"
+  ],
+  "entryPoint": "index.js",
+  "author": "Kanso Community",
+  "description": "Импорт аудиозаписей и плейлистов VK Музыки (по ссылке и из личного аккаунта) с поддержкой токена Kate/VK Audio.",
+  "settingsSchema": [
+    {
+      "key": "access_token",
+      "label": "VK Access Token (audio)",
+      "description": "Токен с правами audio (например, Kate Mobile). Можно вставить полный URL с access_token=...",
+      "type": "SECRET_TOKEN",
+      "authHelpUrl": "https://vkhost.github.io/",
+      "tokenRegex": "access_token=([^&]+)"
+    }
+  ]
+}

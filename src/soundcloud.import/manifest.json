@@ -1,0 +1,43 @@
+{
+  "id": "soundcloud.import",
+  "name": "SoundCloud Import",
+  "displayName": "SoundCloud (Импорт)",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "category": "music",
+  "tags": [
+    "import",
+    "soundcloud",
+    "playlist",
+    "likes"
+  ],
+  "roles": [
+    "library_import_provider"
+  ],
+  "supportsSearch": false,
+  "supportsDownload": false,
+  "supportsLibraryImport": true,
+  "importDomains": [
+    "soundcloud.com",
+    "m.soundcloud.com",
+    "on.soundcloud.com"
+  ],
+  "entryPoint": "index.js",
+  "author": "Kanso Community",
+  "description": "Импорт публичных плейлистов, лайков и профилей SoundCloud по ссылке и через профиль.",
+  "settingsSchema": [
+    {
+      "key": "profile_url",
+      "label": "Ссылка на профиль SoundCloud",
+      "description": "Например: https://soundcloud.com/username (используется во вкладке «Аккаунт»)",
+      "type": "TEXT"
+    },
+    {
+      "key": "oauth_token",
+      "label": "OAuth-токен (опционально)",
+      "description": "Нужен только для приватных плейлистов.",
+      "type": "SECRET_TOKEN"
+    }
+  ]
+}

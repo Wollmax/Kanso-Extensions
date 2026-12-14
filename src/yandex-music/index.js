@@ -1029,5 +1029,251 @@ const Plugin = {
         }
 
         return result.slice(0, limit);
+    },
+
+    canHandleImportUrl(url) {
+        return Boolean(parseYandexPlaylistUrl(url));
+    },
+
+    async resolveImportUrl(url) {
+        const parsed = parseYandexPlaylistUrl(url);
+        if (!parsed) {
+            throw new Error("Неподдерживаемая ссылка Яндекс Музыки. Ожидается ссылка на плейлист.");
+        }
+        let playlistObj = null;
+        if (parsed.type === "owner_kind") {
+            const data = await apiGetJsonOptionalAuth(
+                "/users/" + encodeURIComponent(parsed.owner) + "/playlists/" + encodeURIComponent(parsed.kind) + "?rich-tracks=true"
+            );
+            playlistObj = data && data.result ? data.result : null;
+        } else if (parsed.type === "uuid") {
+            const data = await apiGetJsonOptionalAuth("/playlist/" + encodeURIComponent(parsed.uuid));
+            playlistObj = data && data.result ? data.result : null;
+        }
+        if (!playlistObj) {
+            throw new Error("Не удалось загрузить плейлист Яндекс Музыки");
+        }
+        const rawTracks = Array.isArray(playlistObj.tracks) ? playlistObj.tracks : [];
+        const tracks = [];
+        for (let i = 0; i < rawTracks.length; i++) {
+            const entry = rawTracks[i];
+            const trackObj = entry && entry.track ? entry.track : entry;
+            const mapped = mapYandexImportTrack(trackObj);
+            if (mapped) tracks.push(mapped);
+        }
+        const ownerLogin = (playlistObj.owner && playlistObj.owner.login) ? String(playlistObj.owner.login) : (parsed.owner || "ym");
+        const kindStr = playlistObj.kind !== undefined && playlistObj.kind !== null ? String(playlistObj.kind) : (parsed.uuid || "playlist");
+        return {
+            collections: [
+                {
+                    id: ownerLogin + ":" + kindStr,
+                    kind: "PLAYLIST",
+                    platform: "YANDEX_MUSIC",
+                    name: playlistObj.title ? String(playlistObj.title).trim() : "Плейлист Яндекс Музыки",
+                    description: playlistObj.description ? String(playlistObj.description).trim() : null,
+                    tracks: tracks,
+                    totalCount: tracks.length
+                }
+            ]
+        };
+    },
+
+    async listImportCollections() {
+        const account = await apiGetJson("/account/status");
+        const uid = account && account.result && account.result.account && account.result.account.uid;
+        if (!uid) {
+            throw new Error("Не удалось определить аккаунт Яндекс Музыки");
+        }
+        const collections = [];
+        try {
+            const likesRes = await apiGetJson("/users/" + encodeURIComponent(String(uid)) + "/likes/tracks");
+            const likedList = likesRes && likesRes.result && likesRes.result.library && Array.isArray(likesRes.result.library.tracks)
+                ? likesRes.result.library.tracks
+                : [];
+            collections.push({
+                id: "likes",
+                kind: "LIKED_TRACKS",
+                platform: "YANDEX_MUSIC",
+                name: "Мне нравится",
+                trackCount: likedList.length
+            });
+        } catch (err) {
+            host.log("WARN", "Failed to load YM likes count: " + (err && err.message ? err.message : err));
+        }
+
+        const playlistsRes = await apiGetJson("/users/" + encodeURIComponent(String(uid)) + "/playlists/list");
+        const list = playlistsRes && Array.isArray(playlistsRes.result) ? playlistsRes.result : [];
+        for (let i = 0; i < list.length; i++) {
+            const pl = list[i];
+            if (!pl || pl.kind === undefined || pl.kind === null) continue;
+            collections.push({
+                id: String(uid) + ":" + String(pl.kind),
+                kind: "PLAYLIST",
+                platform: "YANDEX_MUSIC",
+                name: pl.title ? String(pl.title).trim() : ("Плейлист #" + pl.kind),
+                description: pl.description ? String(pl.description).trim() : null,
+                trackCount: typeof pl.trackCount === "number" ? pl.trackCount : null
+            });
+        }
+        return { collections: collections };
+    },
+
+    async fetchImportCollection(collectionId, cursor) {
+        const offset = Math.max(0, parseInt(cursor || "0", 10) || 0);
+        const pageSize = 100;
+        if (collectionId === "likes") {
+            const account = await apiGetJson("/account/status");
+            const uid = account && account.result && account.result.account && account.result.account.uid;
+            if (!uid) {
+                throw new Error("Не удалось определить аккаунт Яндекс Музыки");
+            }
+            const likesRes = await apiGetJson("/users/" + encodeURIComponent(String(uid)) + "/likes/tracks");
+            const likedItems = likesRes && likesRes.result && likesRes.result.library && Array.isArray(likesRes.result.library.tracks)
+                ? likesRes.result.library.tracks
+                : [];
+            const slice = likedItems.slice(offset, offset + pageSize);
+            const ids = [];
+            for (let i = 0; i < slice.length; i++) {
+                if (slice[i] && slice[i].id) ids.push(String(slice[i].id));
+            }
+            const tracks = ids.length > 0 ? await fetchYandexTracksByIds(ids) : [];
+            const nextOffset = offset + slice.length;
+            return {
+                id: "likes",
+                kind: "LIKED_TRACKS",
+                platform: "YANDEX_MUSIC",
+                name: "Мне нравится (Яндекс Музыка)",
+                tracks: tracks,
+                nextCursor: nextOffset < likedItems.length ? String(nextOffset) : null,
+                totalCount: likedItems.length
+            };
+        }
+
+        const parts = String(collectionId || "").split(":");
+        if (parts.length < 2) {
+            throw new Error("Некорректный идентификатор плейлиста Яндекс Музыки");
+        }
+        const owner = parts[0];
+        const kind = parts[1];
+        const data = await apiGetJsonOptionalAuth(
+            "/users/" + encodeURIComponent(owner) + "/playlists/" + encodeURIComponent(kind) + "?rich-tracks=false"
+        );
+        const pl = data && data.result ? data.result : null;
+        if (!pl) {
+            throw new Error("Плейлист не найден");
+        }
+        const rawRefs = Array.isArray(pl.tracks) ? pl.tracks : [];
+        const slice = rawRefs.slice(offset, offset + pageSize);
+        const ids = [];
+        for (let i = 0; i < slice.length; i++) {
+            const item = slice[i];
+            const id = item && item.id ? item.id : (item && item.track && item.track.id ? item.track.id : null);
+            if (id !== null && id !== undefined) ids.push(String(id));
+        }
+        const tracks = ids.length > 0 ? await fetchYandexTracksByIds(ids) : [];
+        const nextOffset = offset + slice.length;
+        return {
+            id: collectionId,
+            kind: "PLAYLIST",
+            platform: "YANDEX_MUSIC",
+            name: pl.title ? String(pl.title).trim() : "Плейлист Яндекс Музыки",
+            description: pl.description ? String(pl.description).trim() : null,
+            tracks: tracks,
+            nextCursor: nextOffset < rawRefs.length ? String(nextOffset) : null,
+            totalCount: rawRefs.length
+        };
     }
 };
+
+function parseYandexPlaylistUrl(rawUrl) {
+    const url = String(rawUrl || "").trim();
+    const userMatch = /^https?:\/\/music\.yandex\.(?:ru|com|by|kz)\/users\/([^/?#]+)\/playlists\/(\d+)/i.exec(url);
+    if (userMatch) {
+        return {
+            type: "owner_kind",
+            owner: decodeURIComponent(userMatch[1]),
+            kind: userMatch[2]
+        };
+    }
+    const uuidMatch = /^https?:\/\/music\.yandex\.(?:ru|com|by|kz)\/playlists\/([a-zA-Z0-9._-]+)/i.exec(url);
+    if (uuidMatch) {
+        return {
+            type: "uuid",
+            uuid: uuidMatch[1]
+        };
+    }
+    return null;
+}
+
+async function apiGetJsonOptionalAuth(pathWithQuery) {
+    const raw = host.kvGet("oauth_token");
+    const token = raw === null || raw === undefined ? "" : String(raw).trim();
+    if (token) {
+        return await apiGetJson(pathWithQuery);
+    }
+    const response = await host.httpFetch(YANDEX_API_BASE + pathWithQuery, {
+        method: "GET",
+        headers: {
+            "X-Yandex-Music-Client": YANDEX_CLIENT_HEADER,
+            "Accept": "application/json"
+        }
+    });
+    if (!response || !response.ok) {
+        const status = response ? response.status : 0;
+        throw new Error("Yandex Music API error HTTP " + status);
+    }
+    return JSON.parse(response.body);
+}
+
+async function fetchYandexTracksByIds(ids) {
+    const raw = host.kvGet("oauth_token");
+    const token = raw === null || raw === undefined ? "" : String(raw).trim();
+    const headers = {
+        "X-Yandex-Music-Client": YANDEX_CLIENT_HEADER,
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "application/json"
+    };
+    if (token) {
+        headers["Authorization"] = "OAuth " + token;
+    }
+    const body = "track-ids=" + encodeURIComponent(ids.join(","));
+    const response = await host.httpFetch(YANDEX_API_BASE + "/tracks", {
+        method: "POST",
+        headers: headers,
+        body: body
+    });
+    if (!response || !response.ok) {
+        const status = response ? response.status : 0;
+        throw new Error("Yandex Music /tracks HTTP " + status);
+    }
+    const parsed = JSON.parse(response.body);
+    const list = parsed && Array.isArray(parsed.result) ? parsed.result : [];
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+        const mapped = mapYandexImportTrack(list[i]);
+        if (mapped) out.push(mapped);
+    }
+    return out;
+}
+
+function mapYandexImportTrack(rawTrack) {
+    if (!rawTrack || !rawTrack.title) return null;
+    const title = buildTitleWithVersion(rawTrack.title, rawTrack.version);
+    if (!title) return null;
+    const artist = joinArtists(rawTrack.artists, "Unknown Artist");
+    const firstAlbum = Array.isArray(rawTrack.albums) && rawTrack.albums.length > 0 ? rawTrack.albums[0] : null;
+    const albumTitle = firstAlbum && firstAlbum.title ? String(firstAlbum.title).trim() : null;
+    const coverUri = formatCoverUri(rawTrack.coverUri || (firstAlbum && firstAlbum.coverUri));
+    const durationMs = typeof rawTrack.durationMs === "number" ? Math.max(0, Math.round(rawTrack.durationMs)) : 0;
+    const idStr = rawTrack.id !== undefined && rawTrack.id !== null ? String(rawTrack.id) : null;
+    return {
+        title: title,
+        artist: artist,
+        albumTitle: albumTitle,
+        durationMs: durationMs,
+        coverUri: coverUri,
+        sourcePlatform: "YANDEX_MUSIC",
+        sourceExternalId: idStr,
+        sourceUrl: idStr ? ("https://music.yandex.ru/track/" + idStr) : null
+    };
+}

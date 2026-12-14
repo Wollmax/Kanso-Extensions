@@ -1,0 +1,27 @@
+{
+  "id": "spotify.import",
+  "name": "Spotify Import",
+  "displayName": "Spotify (Импорт)",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "category": "music",
+  "tags": [
+    "import",
+    "spotify",
+    "playlist"
+  ],
+  "roles": [
+    "library_import_provider"
+  ],
+  "supportsSearch": false,
+  "supportsDownload": false,
+  "supportsLibraryImport": true,
+  "importDomains": [
+    "open.spotify.com"
+  ],
+  "entryPoint": "index.js",
+  "author": "Kanso Community",
+  "description": "Импорт публичных плейлистов и альбомов Spotify по ссылке (через Embed JSON без API-ключей).",
+  "settingsSchema": []
+}
