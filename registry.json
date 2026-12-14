@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Kanso Community Extensions",
-  "updated_at": "2026-12-14T18:37:18Z",
+  "updated_at": "2026-12-14T18:37:43Z",
   "extensions": [
     {
       "id": "acrcloud.recognition",
@@ -13,7 +13,7 @@
       "category": "music",
       "tags": [],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/acrcloud.recognition.hifiext",
-      "sha256": "0b141b542aff8a067d3eecc3d0eeaab7737fba5736876d1d1e5d7f950a6b773d",
+      "sha256": "b913ac5bdafc234113b49a2338e46724c2f32f355a286c60e112b64762829ecc",
       "min_app_version": "1.0.0"
     },
     {
@@ -26,7 +26,7 @@
       "category": "music",
       "tags": [],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/audd.recognition.hifiext",
-      "sha256": "93c390118ce14b838663dcbfc9245ac8745a8e458a8c79dbab73736c42dcb7ce",
+      "sha256": "b84763db74f7154a04a3d961479d4413eb4ad1f315b958920fdb7a432a21a627",
       "min_app_version": "1.0.0"
     },
     {
@@ -39,7 +39,7 @@
       "category": "music",
       "tags": [],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/custom.recognition.hifiext",
-      "sha256": "9b6e2d27d318b7c8730b4b919ba651c5cca859c426b545f5a2564b4dc7a78718",
+      "sha256": "6a68f2dc33df2d9f8549656cd218afe43cf0073f62936a297508a179d5834f11",
       "min_app_version": "1.0.0"
     },
     {
@@ -55,7 +55,7 @@
         "lossless"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/example-provider.hifiext",
-      "sha256": "21f37735c74c0e6cc15ba3eab34c7e6bae770904feecfb4ca7db5c6580a6e306",
+      "sha256": "a135f8bbd1a01010bf1988580ab1c005e2755081133a0276803520bfccfeefd4",
       "min_app_version": "1.0.0"
     },
     {
@@ -71,7 +71,7 @@
         "plain"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/genius.lyrics.hifiext",
-      "sha256": "913e96509be49fdc526947fe99189633498258eec93faea651f1d88aadeb0448",
+      "sha256": "bac27150d1fa324c74197286123b5f64d19ddda9836b0f7f53267f4245ae829c",
       "min_app_version": "3.2.1"
     },
     {
@@ -88,7 +88,7 @@
         "synced"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/lyricsplus.lyrics.hifiext",
-      "sha256": "7259e517ca4b819ff2bf14cb47cccd34553d32729247ec12a05de2d3bdff27a9",
+      "sha256": "fe4aeaf7bb1e0b09f8ede7f9f3dd39248f7ac291612c6854855dffff7ba864e9",
       "min_app_version": "3.2.1"
     },
     {
@@ -105,7 +105,7 @@
         "synced"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/musixmatch.lyrics.hifiext",
-      "sha256": "d1a3d52274d230a659322ee0fac3619fffd6675854a3af9aa8ee4b1fcaed282c",
+      "sha256": "51517f052a15aca1019b83f083996ab807a707f9cd16ed7608e815781535beb9",
       "min_app_version": "3.2.1"
     },
     {
@@ -122,7 +122,7 @@
         "synced"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/netease.lyrics.hifiext",
-      "sha256": "ec9a316e09ecb05336b9ce198e411eb708228bcadfe6464c76c13a13f4f2cd70",
+      "sha256": "edb942aa7700921b2e0a3635bb49568bf4aae7a17b9f1ed4dcda64049a00e8c8",
       "min_app_version": "3.2.1"
     },
     {
@@ -135,7 +135,7 @@
       "category": "music",
       "tags": [],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/shazam.recognition.hifiext",
-      "sha256": "222070379c3dfb0416d881ef85cbc010b34a68fd1ef98725cdd839cdd84ef194",
+      "sha256": "a116b0e709cb9a4f12cc36b16aa6fae9d226a670a2d4380a02910e93e18cc971",
       "min_app_version": "1.0.0"
     },
     {
@@ -153,7 +153,7 @@
         "likes"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/soundcloud.import.hifiext",
-      "sha256": "fb33f108528bfcd5ac223489368dbdeed0cb46b23b093e618e5194860d542d87",
+      "sha256": "35e7cf9ac1a45da4f2acbc17582898a44b3f0faf80c5c4967e9d53e9dd9b93ac",
       "min_app_version": "1.0.0"
     },
     {
@@ -170,7 +170,7 @@
         "playlist"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/spotify.import.hifiext",
-      "sha256": "88d0d5556e0fdadc2ced16f1bc63b27259589a3a24c66a17523e8c02d6075417",
+      "sha256": "0a05941affac68681c8d3a27c01db2e8d5c9d8cf2809c4fdee490158b98ae722",
       "min_app_version": "1.0.0"
     },
     {
@@ -188,7 +188,7 @@
         "likes"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/vk.import.hifiext",
-      "sha256": "1361b871cb4e394b1a8c9f5ebdbdbdc2900f4073f69fe3acd6bb736324286846",
+      "sha256": "eea511fd621624c3b5844bc2c03c1f95d1602a909772d967ee23b46b94ff55c3",
       "min_app_version": "1.0.0"
     },
     {
@@ -201,7 +201,7 @@
       "category": "download",
       "tags": [],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/yandex-music.hifiext",
-      "sha256": "0cc00b0596c1930de6f7977bd924af9b96ecd76634e13c6cd9b64e6bfe4bc8a4",
+      "sha256": "9f47e16ccfb8932bfbdf84dc2982d45203b252a10bd4764b9980e9504cdab0f8",
       "min_app_version": "1.0.0"
     },
     {
@@ -219,7 +219,7 @@
         "likes"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/zvuk.import.hifiext",
-      "sha256": "7f730d92cb0bd6e491fe09e7ad04e463418dd0a41636161ef49c406f6840e1cb",
+      "sha256": "88ea3178647b42f2c8d1a773481fece9ff62f5062fdff5660eb61e5dfb49e092",
       "min_app_version": "1.0.0"
     }
   ]
