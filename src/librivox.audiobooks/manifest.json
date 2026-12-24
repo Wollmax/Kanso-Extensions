@@ -1,0 +1,30 @@
+{
+  "id": "librivox.audiobooks",
+  "name": "LibriVox Audiobooks",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "Kanso Community",
+  "description": "Free public-domain audiobooks catalog and chapter streaming via the LibriVox API.",
+  "roles": [
+    "audiobook_provider"
+  ],
+  "supportsAudiobooks": true,
+  "category": "audiobooks",
+  "tags": [
+    "audiobooks",
+    "public-domain",
+    "librivox",
+    "free"
+  ],
+  "minAppVersion": "3.9.0",
+  "entryPoint": "index.js",
+  "settingsSchema": [
+    {
+      "key": "defaultLanguage",
+      "label": "Default Language",
+      "description": "Optional LibriVox language filter (for example: Russian, English, German). Leave empty for all languages.",
+      "type": "TEXT"
+    }
+  ]
+}

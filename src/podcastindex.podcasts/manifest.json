@@ -1,0 +1,39 @@
+{
+  "id": "podcastindex.podcasts",
+  "name": "Podcast Index",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "Kanso Community",
+  "description": "Podcast search, episodes, Podcasting 2.0 chapters, and transcripts via Podcast Index API with automatic iTunes Search fallback.",
+  "roles": [
+    "podcast_provider"
+  ],
+  "supportsPodcasts": true,
+  "category": "podcasts",
+  "tags": [
+    "podcasts",
+    "podcasting2.0",
+    "transcripts",
+    "chapters",
+    "podcastindex"
+  ],
+  "minAppVersion": "3.9.0",
+  "entryPoint": "index.js",
+  "settingsSchema": [
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "description": "Optional Podcast Index API key. When empty, falls back automatically to iTunes Search API.",
+      "type": "SECRET_TOKEN",
+      "authHelpUrl": "https://api.podcastindex.org/"
+    },
+    {
+      "key": "apiSecret",
+      "label": "API Secret",
+      "description": "Optional Podcast Index API secret used for SHA-1 request signing.",
+      "type": "SECRET_TOKEN",
+      "authHelpUrl": "https://api.podcastindex.org/"
+    }
+  ]
+}

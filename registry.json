@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Kanso Community Extensions",
-  "updated_at": "2026-12-14T18:37:43Z",
+  "updated_at": "2026-12-24T18:53:08Z",
   "extensions": [
     {
       "id": "acrcloud.recognition",
@@ -28,6 +28,25 @@
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/audd.recognition.hifiext",
       "sha256": "b84763db74f7154a04a3d961479d4413eb4ad1f315b958920fdb7a432a21a627",
       "min_app_version": "1.0.0"
+    },
+    {
+      "id": "audiobookshelf.sync",
+      "name": "audiobookshelf.sync",
+      "display_name": "Audiobookshelf",
+      "version": "1.0.0",
+      "description": "Self-hosted Audiobookshelf integration: libraries, shelves, streaming, podcasts, two-way progress sync, and bookmarks.",
+      "runtime": "javascript",
+      "category": "audiobooks",
+      "tags": [
+        "audiobooks",
+        "podcasts",
+        "sync",
+        "self-hosted",
+        "audiobookshelf"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/audiobookshelf.sync.hifiext",
+      "sha256": "457bcdd70e804ba215f74c58dd212a0f3658ee94a492b3dcb88467017ae4ec6a",
+      "min_app_version": "3.9.0"
     },
     {
       "id": "custom.recognition",
@@ -73,6 +92,42 @@
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/genius.lyrics.hifiext",
       "sha256": "bac27150d1fa324c74197286123b5f64d19ddda9836b0f7f53267f4245ae829c",
       "min_app_version": "3.2.1"
+    },
+    {
+      "id": "internetarchive.audiobooks",
+      "name": "internetarchive.audiobooks",
+      "display_name": "Internet Archive Audiobooks",
+      "version": "1.0.0",
+      "description": "Public-domain audiobooks and spoken recordings from Internet Archive (archive.org) with smart format selection and natural ordering.",
+      "runtime": "javascript",
+      "category": "audiobooks",
+      "tags": [
+        "audiobooks",
+        "archive-org",
+        "public-domain",
+        "free"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/internetarchive.audiobooks.hifiext",
+      "sha256": "4500ce29d2aacf693f2fd8e6e7bfc1ead2d3af9830ef2f10435236e0785676bc",
+      "min_app_version": "3.9.0"
+    },
+    {
+      "id": "librivox.audiobooks",
+      "name": "librivox.audiobooks",
+      "display_name": "LibriVox Audiobooks",
+      "version": "1.0.0",
+      "description": "Free public-domain audiobooks catalog and chapter streaming via the LibriVox API.",
+      "runtime": "javascript",
+      "category": "audiobooks",
+      "tags": [
+        "audiobooks",
+        "public-domain",
+        "librivox",
+        "free"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/librivox.audiobooks.hifiext",
+      "sha256": "3166203fba38a29e95e6379f5f02d52b307d299acfa3ef1a5dede2708c9d2bdd",
+      "min_app_version": "3.9.0"
     },
     {
       "id": "lyricsplus.lyrics",
@@ -124,6 +179,43 @@
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/netease.lyrics.hifiext",
       "sha256": "edb942aa7700921b2e0a3635bb49568bf4aae7a17b9f1ed4dcda64049a00e8c8",
       "min_app_version": "3.2.1"
+    },
+    {
+      "id": "openlibrary.bookmeta",
+      "name": "openlibrary.bookmeta",
+      "display_name": "Open Library Book Metadata",
+      "version": "1.0.0",
+      "description": "Enriches local audiobooks with descriptions, ISBN, publication year, language, and high-resolution covers from Open Library.",
+      "runtime": "javascript",
+      "category": "book_metadata",
+      "tags": [
+        "metadata",
+        "covers",
+        "isbn",
+        "openlibrary"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/openlibrary.bookmeta.hifiext",
+      "sha256": "bf2095fe5d04bdc0b0a22886badfad29e3489e829296947936b8d91b78a69131",
+      "min_app_version": "3.9.0"
+    },
+    {
+      "id": "podcastindex.podcasts",
+      "name": "podcastindex.podcasts",
+      "display_name": "Podcast Index",
+      "version": "1.0.0",
+      "description": "Podcast search, episodes, Podcasting 2.0 chapters, and transcripts via Podcast Index API with automatic iTunes Search fallback.",
+      "runtime": "javascript",
+      "category": "podcasts",
+      "tags": [
+        "podcasts",
+        "podcasting2.0",
+        "transcripts",
+        "chapters",
+        "podcastindex"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/podcastindex.podcasts.hifiext",
+      "sha256": "6a7ea3a0efa3192e0fbf493fd7577542a80eb6f35ac80ae26b22c1c6adaa4aa9",
+      "min_app_version": "3.9.0"
     },
     {
       "id": "shazam.recognition",

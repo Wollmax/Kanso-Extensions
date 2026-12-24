@@ -1,0 +1,45 @@
+{
+  "id": "internetarchive.audiobooks",
+  "name": "Internet Archive Audiobooks",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "Kanso Community",
+  "description": "Public-domain audiobooks and spoken recordings from Internet Archive (archive.org) with smart format selection and natural ordering.",
+  "roles": [
+    "audiobook_provider"
+  ],
+  "supportsAudiobooks": true,
+  "category": "audiobooks",
+  "tags": [
+    "audiobooks",
+    "archive-org",
+    "public-domain",
+    "free"
+  ],
+  "minAppVersion": "3.9.0",
+  "entryPoint": "index.js",
+  "settingsSchema": [
+    {
+      "key": "collection",
+      "label": "Collection",
+      "description": "Default Internet Archive collection used for search and home shelves.",
+      "type": "SELECT",
+      "defaultValue": "audio_bookspoetry",
+      "options": [
+        {
+          "value": "audio_bookspoetry",
+          "label": "Audio Books & Poetry"
+        },
+        {
+          "value": "librivoxaudio",
+          "label": "LibriVox on Archive.org"
+        },
+        {
+          "value": "all",
+          "label": "All Audio"
+        }
+      ]
+    }
+  ]
+}

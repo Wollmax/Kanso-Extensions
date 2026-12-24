@@ -1,0 +1,48 @@
+{
+  "id": "audiobookshelf.sync",
+  "name": "Audiobookshelf",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "Kanso Community",
+  "description": "Self-hosted Audiobookshelf integration: libraries, shelves, streaming, podcasts, two-way progress sync, and bookmarks.",
+  "roles": [
+    "audiobook_provider",
+    "podcast_provider",
+    "spoken_sync_provider"
+  ],
+  "supportsAudiobooks": true,
+  "supportsPodcasts": true,
+  "supportsSpokenSync": true,
+  "category": "audiobooks",
+  "tags": [
+    "audiobooks",
+    "podcasts",
+    "sync",
+    "self-hosted",
+    "audiobookshelf"
+  ],
+  "minAppVersion": "3.9.0",
+  "entryPoint": "index.js",
+  "settingsSchema": [
+    {
+      "key": "serverUrl",
+      "label": "Server URL",
+      "description": "Base URL of your Audiobookshelf server (HTTPS publicly; HTTP allowed for private LAN / localhost / .local addresses).",
+      "type": "TEXT",
+      "allowLanHttp": true
+    },
+    {
+      "key": "apiToken",
+      "label": "API Token",
+      "description": "Audiobookshelf Bearer API token from Settings → Users.",
+      "type": "SECRET_TOKEN"
+    },
+    {
+      "key": "defaultLibraryId",
+      "label": "Default Library ID",
+      "description": "Optional library ID to prioritize for search and home shelves.",
+      "type": "TEXT"
+    }
+  ]
+}

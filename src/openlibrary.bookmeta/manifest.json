@@ -1,0 +1,23 @@
+{
+  "id": "openlibrary.bookmeta",
+  "name": "Open Library Book Metadata",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "Kanso Community",
+  "description": "Enriches local audiobooks with descriptions, ISBN, publication year, language, and high-resolution covers from Open Library.",
+  "roles": [
+    "book_metadata_provider"
+  ],
+  "supportsBookMetadata": true,
+  "category": "book_metadata",
+  "tags": [
+    "metadata",
+    "covers",
+    "isbn",
+    "openlibrary"
+  ],
+  "minAppVersion": "3.9.0",
+  "entryPoint": "index.js",
+  "settingsSchema": []
+}
