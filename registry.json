@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Kanso Community Extensions",
-  "updated_at": "2026-12-24T18:53:08Z",
+  "updated_at": "2026-12-24T18:53:32Z",
   "extensions": [
     {
       "id": "acrcloud.recognition",
@@ -45,7 +45,7 @@
         "audiobookshelf"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/audiobookshelf.sync.hifiext",
-      "sha256": "457bcdd70e804ba215f74c58dd212a0f3658ee94a492b3dcb88467017ae4ec6a",
+      "sha256": "91d59f9ed5df81fd5ea48b38469680e23f189b861d5de12f9d071abd2678f9f5",
       "min_app_version": "3.9.0"
     },
     {
@@ -108,7 +108,7 @@
         "free"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/internetarchive.audiobooks.hifiext",
-      "sha256": "4500ce29d2aacf693f2fd8e6e7bfc1ead2d3af9830ef2f10435236e0785676bc",
+      "sha256": "807a77aaeb0e89600af42dd41c9a7c59f6b8ebee78a6569063c6bfb57721af6c",
       "min_app_version": "3.9.0"
     },
     {
@@ -126,7 +126,7 @@
         "free"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/librivox.audiobooks.hifiext",
-      "sha256": "3166203fba38a29e95e6379f5f02d52b307d299acfa3ef1a5dede2708c9d2bdd",
+      "sha256": "a1a0ac0dc9fa1c18db50c803f201fbf9ea2332a83a6bd7682f4855f9da2e7588",
       "min_app_version": "3.9.0"
     },
     {
@@ -195,7 +195,7 @@
         "openlibrary"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/openlibrary.bookmeta.hifiext",
-      "sha256": "bf2095fe5d04bdc0b0a22886badfad29e3489e829296947936b8d91b78a69131",
+      "sha256": "2d6049fa5c30ab1416feec0a9a1cb661833c3594ce522a82a9d3994277cb394b",
       "min_app_version": "3.9.0"
     },
     {
@@ -214,7 +214,7 @@
         "podcastindex"
       ],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/podcastindex.podcasts.hifiext",
-      "sha256": "6a7ea3a0efa3192e0fbf493fd7577542a80eb6f35ac80ae26b22c1c6adaa4aa9",
+      "sha256": "03590819c1d36010e931d10ab2c54d9614e44ac52ae02d3eec1db5c0dca53f2a",
       "min_app_version": "3.9.0"
     },
     {
