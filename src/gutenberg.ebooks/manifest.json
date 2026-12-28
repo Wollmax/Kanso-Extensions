@@ -1,0 +1,40 @@
+{
+  "id": "gutenberg.ebooks",
+  "name": "Project Gutenberg (Gutendex)",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "Kanso Community",
+  "description": "70,000+ free public-domain EPUB and TXT books via the open Gutendex JSON API (Project Gutenberg). Supports Russian, English, German, French, Spanish, and self-hosted Gutendex mirrors.",
+  "roles": [
+    "ebook_provider"
+  ],
+  "supportsEbooks": true,
+  "category": "ebooks",
+  "tags": [
+    "ebooks",
+    "epub",
+    "txt",
+    "gutenberg",
+    "gutendex",
+    "public-domain",
+    "free"
+  ],
+  "minAppVersion": "5.0.0",
+  "entryPoint": "index.js",
+  "settingsSchema": [
+    {
+      "key": "defaultLanguage",
+      "label": "Default Language",
+      "description": "Optional ISO 639-1 language code (e.g. ru, en, de, fr, es). Leave empty for all languages.",
+      "type": "TEXT"
+    },
+    {
+      "key": "apiBaseUrl",
+      "label": "Gutendex API URL",
+      "description": "Optional custom or self-hosted Gutendex mirror URL (defaults to https://gutendex.com).",
+      "type": "TEXT",
+      "allowLanHttp": true
+    }
+  ]
+}

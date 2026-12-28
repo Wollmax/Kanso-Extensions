@@ -1,0 +1,32 @@
+{
+  "id": "internetarchive.ebooks",
+  "name": "Internet Archive E-books",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "Kanso Community",
+  "description": "Free public-domain EPUB and TXT books from Internet Archive (archive.org) with shelves, search, metadata enrichment, and direct downloads.",
+  "roles": [
+    "ebook_provider"
+  ],
+  "supportsEbooks": true,
+  "category": "ebooks",
+  "tags": [
+    "ebooks",
+    "epub",
+    "txt",
+    "archive-org",
+    "public-domain",
+    "free"
+  ],
+  "minAppVersion": "5.0.0",
+  "entryPoint": "index.js",
+  "settingsSchema": [
+    {
+      "key": "defaultLanguage",
+      "label": "Default Language",
+      "description": "Optional ISO 639-2 language code for shelves and search (e.g. rus, eng, deu, fra). Leave empty for all languages.",
+      "type": "TEXT"
+    }
+  ]
+}

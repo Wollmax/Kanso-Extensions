@@ -1,0 +1,47 @@
+{
+  "id": "calibreweb.ebooks",
+  "name": "Calibre-Web / OPDS Server",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "Kanso Community",
+  "description": "Connects to any self-hosted Calibre-Web, Kavita, Komga, or OPDS 1.2 book server (supports HTTPS, LAN HTTP, and optional Basic Auth).",
+  "roles": [
+    "ebook_provider"
+  ],
+  "supportsEbooks": true,
+  "category": "ebooks",
+  "tags": [
+    "ebooks",
+    "epub",
+    "fb2",
+    "opds",
+    "calibre-web",
+    "kavita",
+    "self-hosted"
+  ],
+  "minAppVersion": "5.0.0",
+  "entryPoint": "index.js",
+  "settingsSchema": [
+    {
+      "key": "serverUrl",
+      "label": "OPDS Server URL",
+      "description": "Full OPDS root URL (e.g. https://books.example.com/opds or http://192.168.1.10:8083/opds).",
+      "type": "TEXT",
+      "allowLanHttp": true,
+      "required": true
+    },
+    {
+      "key": "username",
+      "label": "Username",
+      "description": "Optional Basic Auth username.",
+      "type": "TEXT"
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "description": "Optional Basic Auth password (stored encrypted in Android Keystore).",
+      "type": "SECRET_TOKEN"
+    }
+  ]
+}

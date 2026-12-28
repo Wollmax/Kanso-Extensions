@@ -1,0 +1,25 @@
+{
+  "id": "standardebooks.ebooks",
+  "name": "Standard Ebooks",
+  "version": "1.0.0",
+  "abiVersion": 1,
+  "qualityTier": "LOSSY",
+  "author": "Kanso Community",
+  "description": "Carefully formatted, proofread public-domain EPUB editions from Standard Ebooks (standardebooks.org) via OPDS 1.2.",
+  "roles": [
+    "ebook_provider"
+  ],
+  "supportsEbooks": true,
+  "category": "ebooks",
+  "tags": [
+    "ebooks",
+    "epub",
+    "standard-ebooks",
+    "public-domain",
+    "typography",
+    "free"
+  ],
+  "minAppVersion": "5.0.0",
+  "entryPoint": "index.js",
+  "settingsSchema": []
+}
