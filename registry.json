@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Kanso Community Extensions",
-  "updated_at": "2026-12-24T18:53:32Z",
+  "updated_at": "2026-12-28T12:21:51Z",
   "extensions": [
     {
       "id": "acrcloud.recognition",
@@ -287,13 +287,13 @@
       "id": "yandex-music",
       "name": "yandex-music",
       "display_name": "Яндекс Музыка",
-      "version": "1.3.0",
-      "description": "Внешний плагин Яндекс Музыки с поддержкой Lossless FLAC, поиска по каталогу, страниц артистов, альбомов, текстов песен и рекомендаций «Волны».",
+      "version": "1.4.0",
+      "description": "Внешний плагин Яндекс Музыки с поддержкой Lossless FLAC, поиска по каталогу, аудиокниг, страниц артистов, альбомов, текстов песен и рекомендаций «Волны».",
       "runtime": "javascript",
       "category": "download",
       "tags": [],
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/yandex-music.hifiext",
-      "sha256": "9f47e16ccfb8932bfbdf84dc2982d45203b252a10bd4764b9980e9504cdab0f8",
+      "sha256": "f880dfcc5978c14d34024a15c69a29759dd7d82f96f54a59d50ddb6f4dfce58e",
       "min_app_version": "1.0.0"
     },
     {
