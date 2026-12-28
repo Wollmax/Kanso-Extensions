@@ -38,6 +38,11 @@ function hexToBase64(hex) {
     return bytesToBase64(bytes);
 }
 
+function hasOAuthToken() {
+    const raw = host.kvGet("oauth_token");
+    return raw !== null && raw !== undefined && String(raw).trim() !== "";
+}
+
 function requireOAuthToken() {
     const raw = host.kvGet("oauth_token");
     const token = raw === null || raw === undefined ? "" : String(raw).trim();
@@ -90,6 +95,78 @@ async function apiGetJson(pathWithQuery) {
         throw new Error("Yandex Music API error HTTP " + status + (detail ? ": " + detail : ""));
     }
     return JSON.parse(response.body);
+}
+
+async function apiPostFormJson(path, formBody) {
+    const token = requireOAuthToken();
+    const url = YANDEX_API_BASE + path;
+    const headers = buildApiHeaders(token);
+    headers["Content-Type"] = "application/x-www-form-urlencoded";
+    const response = await host.httpFetch(url, {
+        method: "POST",
+        headers: headers,
+        body: String(formBody || "")
+    });
+    if (!response || !response.ok) {
+        const status = response ? response.status : 0;
+        if (status === 401 || status === 403) {
+            throw new Error("Ошибка авторизации Яндекс Музыки (HTTP " + status + "). Проверьте OAuth-токен.");
+        }
+        throw new Error("Yandex Music API error HTTP " + status);
+    }
+    return JSON.parse(response.body);
+}
+
+async function fetchAccountUid() {
+    const data = await apiGetJson("/account/status");
+    const uid = data && data.result && data.result.account && data.result.account.uid;
+    if (uid === undefined || uid === null || String(uid).trim() === "") {
+        throw new Error("Не удалось получить ID аккаунта Яндекс Музыки");
+    }
+    return String(uid).trim();
+}
+
+function mapImportTrack(rawTrack) {
+    if (!rawTrack || rawTrack.id === undefined || rawTrack.id === null) return null;
+    const title = buildTitleWithVersion(rawTrack.title || rawTrack.name, rawTrack.version);
+    if (!title) return null;
+    const id = String(rawTrack.id);
+    const albumObj = (Array.isArray(rawTrack.albums) && rawTrack.albums.length > 0)
+        ? rawTrack.albums[0]
+        : null;
+    const albumTitle = albumObj && albumObj.title
+        ? buildTitleWithVersion(albumObj.title, albumObj.version)
+        : undefined;
+    const coverUri = formatCoverUri(
+        rawTrack.coverUri ||
+        (albumObj && albumObj.coverUri) ||
+        rawTrack.ogImage
+    );
+    const out = {
+        title: title,
+        artist: joinArtists(rawTrack.artists, "Unknown Artist"),
+        durationMs: Math.max(0, Number(rawTrack.durationMs || 0)),
+        sourcePlatform: "YANDEX_MUSIC",
+        sourceExternalId: id,
+        sourceUrl: "https://music.yandex.ru/track/" + id
+    };
+    if (albumTitle) out.albumTitle = albumTitle;
+    const rawIsrc = rawTrack.isrc ? String(rawTrack.isrc).trim().toUpperCase() : "";
+    if (rawIsrc) out.isrc = rawIsrc;
+    if (coverUri) out.coverUri = coverUri;
+    return out;
+}
+
+async function fetchTracksByIds(trackIds) {
+    if (!Array.isArray(trackIds) || trackIds.length === 0) return [];
+    const data = await apiPostFormJson("/tracks", "track-ids=" + encodeURIComponent(trackIds.join(",")));
+    const list = (data && Array.isArray(data.result)) ? data.result : [];
+    const mapped = [];
+    for (let i = 0; i < list.length; i++) {
+        const item = mapImportTrack(list[i]);
+        if (item) mapped.push(item);
+    }
+    return mapped;
 }
 
 function formatCoverUri(rawUri) {
@@ -145,6 +222,112 @@ function extractReleaseYear(rawObj) {
         }
     }
     return undefined;
+}
+
+function ensureHttpsUrl(rawUrl) {
+    if (!rawUrl) return null;
+    const trimmed = String(rawUrl).trim();
+    if (!trimmed) return null;
+    const normalized = trimmed.indexOf("http://") === 0
+        ? "https://" + trimmed.slice("http://".length)
+        : (trimmed.indexOf("//") === 0 ? "https:" + trimmed : trimmed);
+    if (normalized.indexOf("https://") !== 0) return null;
+    const withoutScheme = normalized.slice("https://".length);
+    const authorityEnd = withoutScheme.search(/[/?#]/);
+    const authority = authorityEnd >= 0 ? withoutScheme.slice(0, authorityEnd) : withoutScheme;
+    if (!authority || authority.indexOf("@") >= 0) return null;
+    return normalized;
+}
+
+function classifyYandexAlbum(rawAlbum) {
+    if (!rawAlbum || typeof rawAlbum !== "object") return "music";
+    const metaType = String(rawAlbum.metaType || "").trim().toLowerCase();
+    const type = String(rawAlbum.type || "").trim().toLowerCase();
+    const genre = String(rawAlbum.genre || "").trim().toLowerCase();
+    if (metaType.indexOf("audiobook") >= 0 || type.indexOf("audiobook") >= 0 || genre === "audiobooks") {
+        return "audiobook";
+    }
+    if (metaType.indexOf("podcast") >= 0 || type.indexOf("podcast") >= 0 || genre === "podcasts") {
+        return "podcast";
+    }
+    return "music";
+}
+
+function extractAlbumAuthor(rawAlbum) {
+    if (rawAlbum && Array.isArray(rawAlbum.artists) && rawAlbum.artists.length > 0) {
+        const names = [];
+        for (let i = 0; i < rawAlbum.artists.length; i++) {
+            const item = rawAlbum.artists[i];
+            const name = item && item.name ? String(item.name).trim() : "";
+            if (name) names.push(name);
+        }
+        if (names.length > 0) return names.join(", ");
+    }
+    return undefined;
+}
+
+function mapAudiobookSummary(rawAlbum) {
+    if (!rawAlbum || rawAlbum.id === undefined || rawAlbum.id === null) return null;
+    const title = buildTitleWithVersion(rawAlbum.title || rawAlbum.name, rawAlbum.version);
+    if (!title) return null;
+    const rawDuration = Number(rawAlbum.durationMs || 0);
+    const durationMs = isFinite(rawDuration) && rawDuration > 0 ? Math.round(rawDuration) : 0;
+    const out = {
+        externalId: String(rawAlbum.id),
+        title: title,
+        durationMs: durationMs,
+        kind: "AUDIOBOOK"
+    };
+    const author = extractAlbumAuthor(rawAlbum);
+    if (author) out.author = author;
+    const coverUri = ensureHttpsUrl(formatCoverUri(rawAlbum.coverUri || rawAlbum.ogImage));
+    if (coverUri) out.coverUri = coverUri;
+    const releaseYear = extractReleaseYear(rawAlbum);
+    if (releaseYear) out.releaseYear = releaseYear;
+    return out;
+}
+
+async function fetchAlbumsByIds(albumIds) {
+    if (!Array.isArray(albumIds) || albumIds.length === 0) return [];
+    const fetched = [];
+    const batchSize = 50;
+    for (let i = 0; i < albumIds.length; i += batchSize) {
+        const chunk = albumIds.slice(i, i + batchSize);
+        const data = await apiPostFormJson("/albums", "album-ids=" + encodeURIComponent(chunk.join(",")));
+        const list = (data && Array.isArray(data.result)) ? data.result : [];
+        for (let j = 0; j < list.length; j++) {
+            if (list[j] && typeof list[j] === "object") {
+                fetched.push(list[j]);
+            }
+        }
+    }
+    return fetched;
+}
+
+function extractSearchAlbumCandidates(data) {
+    const result = (data && data.result) || {};
+    const out = [];
+    if (result.podcasts && Array.isArray(result.podcasts.results)) {
+        for (let i = 0; i < result.podcasts.results.length; i++) {
+            out.push(result.podcasts.results[i]);
+        }
+    }
+    if (result.albums && Array.isArray(result.albums.results)) {
+        for (let i = 0; i < result.albums.results.length; i++) {
+            out.push(result.albums.results[i]);
+        }
+    }
+    return out;
+}
+
+function searchBucketHasMore(bucket, ymPage) {
+    if (!bucket || !Array.isArray(bucket.results) || bucket.results.length === 0) return false;
+    const total = Number(bucket.total || 0);
+    const perPage = Number(bucket.perPage || 0);
+    if (total > 0 && perPage > 0) {
+        return (ymPage + 1) * perPage < total;
+    }
+    return false;
 }
 
 function mapAlbumType(rawAlbum) {
@@ -511,8 +694,13 @@ async function resolveFallbackViaDownloadInfo(trackId) {
         throw new Error("Не найдена ссылка download-info для трека " + trackId);
     }
 
+    const safeDownloadInfoUrl = ensureHttpsUrl(chosen.downloadInfoUrl);
+    if (!safeDownloadInfoUrl) {
+        throw new Error("Небезопасный URL downloadInfoUrl для трека " + trackId);
+    }
+
     const token = requireOAuthToken();
-    const infoResp = await host.httpFetch(String(chosen.downloadInfoUrl), {
+    const infoResp = await host.httpFetch(safeDownloadInfoUrl, {
         method: "GET",
         headers: {
             "Authorization": "OAuth " + token,
@@ -530,7 +718,10 @@ async function resolveFallbackViaDownloadInfo(trackId) {
 
     const md5Sign = signDownloadInfoPath(loc.path, loc.s);
     const normalizedPath = loc.path.charAt(0) === "/" ? loc.path : ("/" + loc.path);
-    const directUrl = "https://" + loc.host + "/get-mp3/" + md5Sign + "/" + loc.ts + normalizedPath;
+    const directUrl = ensureHttpsUrl("https://" + loc.host + "/get-mp3/" + md5Sign + "/" + loc.ts + normalizedPath);
+    if (!directUrl) {
+        throw new Error("Небезопасный URL аудиопотока для трека " + trackId);
+    }
 
     const resolved = {
         url: directUrl,
@@ -745,6 +936,44 @@ async function fetchYandexRelatedForTrack(trackId) {
     return tracks;
 }
 
+function parseYandexPlaylistUrl(rawUrl) {
+    const url = String(rawUrl || "").trim();
+    const userMatch = /^https?:\/\/music\.yandex\.(?:ru|com|by|kz)\/users\/([^/?#]+)\/playlists\/(\d+)/i.exec(url);
+    if (userMatch) {
+        return {
+            type: "owner_kind",
+            owner: decodeURIComponent(userMatch[1]),
+            kind: userMatch[2]
+        };
+    }
+    const uuidMatch = /^https?:\/\/music\.yandex\.(?:ru|com|by|kz)\/playlists\/([a-zA-Z0-9._-]+)/i.exec(url);
+    if (uuidMatch) {
+        return {
+            type: "uuid",
+            uuid: uuidMatch[1]
+        };
+    }
+    return null;
+}
+
+async function apiGetJsonOptionalAuth(pathWithQuery) {
+    if (hasOAuthToken()) {
+        return await apiGetJson(pathWithQuery);
+    }
+    const response = await host.httpFetch(YANDEX_API_BASE + pathWithQuery, {
+        method: "GET",
+        headers: {
+            "X-Yandex-Music-Client": YANDEX_CLIENT_HEADER,
+            "Accept": "application/json"
+        }
+    });
+    if (!response || !response.ok) {
+        const status = response ? response.status : 0;
+        throw new Error("Yandex Music API error HTTP " + status);
+    }
+    return JSON.parse(response.body);
+}
+
 const Plugin = {
     async search(query, filterOrLimit, pageOrOffset) {
         if (typeof filterOrLimit === "string") {
@@ -867,8 +1096,41 @@ const Plugin = {
         return detail;
     },
 
-    async getLyrics(trackId) {
-        const cleanId = String(trackId || "").trim();
+    async getLyrics(trackIdOrQuery) {
+        let cleanId = "";
+        if (trackIdOrQuery && typeof trackIdOrQuery === "object") {
+            cleanId = String(trackIdOrQuery.externalId || trackIdOrQuery.trackId || "").trim();
+        } else {
+            cleanId = String(trackIdOrQuery || "").trim();
+        }
+
+        if (!cleanId && trackIdOrQuery && typeof trackIdOrQuery === "object") {
+            const title = String(trackIdOrQuery.title || "").trim();
+            const artist = primaryArtistName(
+                trackIdOrQuery.artist !== undefined ? trackIdOrQuery.artist : trackIdOrQuery.artists
+            );
+            const searchQuery = (artist ? artist + " " + title : title).trim();
+            if (searchQuery) {
+                try {
+                    const searchRes = await performSearch(searchQuery, "track", 0);
+                    if (
+                        searchRes &&
+                        Array.isArray(searchRes.tracks) &&
+                        searchRes.tracks.length > 0 &&
+                        searchRes.tracks[0].externalId
+                    ) {
+                        cleanId = String(searchRes.tracks[0].externalId).trim();
+                    }
+                } catch (err) {
+                    if (isAuthError(err)) {
+                        throw err;
+                    }
+                    host.log("WARN", "Lyrics search failed for query '" + searchQuery + "': " + (err && err.message ? err.message : err));
+                    return null;
+                }
+            }
+        }
+
         if (!cleanId) return null;
 
         try {
@@ -1058,7 +1320,7 @@ const Plugin = {
         for (let i = 0; i < rawTracks.length; i++) {
             const entry = rawTracks[i];
             const trackObj = entry && entry.track ? entry.track : entry;
-            const mapped = mapYandexImportTrack(trackObj);
+            const mapped = mapImportTrack(trackObj);
             if (mapped) tracks.push(mapped);
         }
         const ownerLogin = (playlistObj.owner && playlistObj.owner.login) ? String(playlistObj.owner.login) : (parsed.owner || "ym");
@@ -1079,201 +1341,392 @@ const Plugin = {
     },
 
     async listImportCollections() {
-        const account = await apiGetJson("/account/status");
-        const uid = account && account.result && account.result.account && account.result.account.uid;
-        if (!uid) {
-            throw new Error("Не удалось определить аккаунт Яндекс Музыки");
-        }
+        requireOAuthToken();
+        const uid = await fetchAccountUid();
         const collections = [];
+
         try {
-            const likesRes = await apiGetJson("/users/" + encodeURIComponent(String(uid)) + "/likes/tracks");
-            const likedList = likesRes && likesRes.result && likesRes.result.library && Array.isArray(likesRes.result.library.tracks)
-                ? likesRes.result.library.tracks
+            const likesData = await apiGetJson("/users/" + encodeURIComponent(uid) + "/likes/tracks");
+            const likedRefs = (likesData && likesData.result && likesData.result.library && Array.isArray(likesData.result.library.tracks))
+                ? likesData.result.library.tracks
                 : [];
             collections.push({
                 id: "likes",
                 kind: "LIKED_TRACKS",
                 platform: "YANDEX_MUSIC",
                 name: "Мне нравится",
-                trackCount: likedList.length
+                trackCount: likedRefs.length
             });
         } catch (err) {
-            host.log("WARN", "Failed to load YM likes count: " + (err && err.message ? err.message : err));
+            if (isAuthError(err)) throw err;
+            host.log("WARN", "Failed to load Yandex liked tracks preview: " + (err && err.message ? err.message : err));
         }
 
-        const playlistsRes = await apiGetJson("/users/" + encodeURIComponent(String(uid)) + "/playlists/list");
-        const list = playlistsRes && Array.isArray(playlistsRes.result) ? playlistsRes.result : [];
-        for (let i = 0; i < list.length; i++) {
-            const pl = list[i];
+        const playlistsData = await apiGetJson("/users/" + encodeURIComponent(uid) + "/playlists/list");
+        const rawPlaylists = (playlistsData && Array.isArray(playlistsData.result))
+            ? playlistsData.result
+            : [];
+        for (let i = 0; i < rawPlaylists.length; i++) {
+            const pl = rawPlaylists[i];
             if (!pl || pl.kind === undefined || pl.kind === null) continue;
-            collections.push({
-                id: String(uid) + ":" + String(pl.kind),
+            const entry = {
+                id: "playlist:" + uid + ":" + String(pl.kind),
                 kind: "PLAYLIST",
                 platform: "YANDEX_MUSIC",
-                name: pl.title ? String(pl.title).trim() : ("Плейлист #" + pl.kind),
-                description: pl.description ? String(pl.description).trim() : null,
-                trackCount: typeof pl.trackCount === "number" ? pl.trackCount : null
-            });
+                name: pl.title ? String(pl.title).trim() : ("Плейлист " + (i + 1)),
+                trackCount: Math.max(0, Number(pl.trackCount || 0))
+            };
+            if (pl.description && String(pl.description).trim()) {
+                entry.description = String(pl.description).trim();
+            }
+            collections.push(entry);
         }
+
         return { collections: collections };
     },
 
     async fetchImportCollection(collectionId, cursor) {
-        const offset = Math.max(0, parseInt(cursor || "0", 10) || 0);
-        const pageSize = 100;
-        if (collectionId === "likes") {
-            const account = await apiGetJson("/account/status");
-            const uid = account && account.result && account.result.account && account.result.account.uid;
-            if (!uid) {
-                throw new Error("Не удалось определить аккаунт Яндекс Музыки");
-            }
-            const likesRes = await apiGetJson("/users/" + encodeURIComponent(String(uid)) + "/likes/tracks");
-            const likedItems = likesRes && likesRes.result && likesRes.result.library && Array.isArray(likesRes.result.library.tracks)
-                ? likesRes.result.library.tracks
+        requireOAuthToken();
+        const cleanId = String(collectionId || "").trim();
+        if (!cleanId) {
+            throw new Error("collectionId не указан");
+        }
+        const offset = Math.max(0, Math.floor(Number(cursor) || 0));
+
+        if (cleanId === "likes" || cleanId === "liked") {
+            const uid = await fetchAccountUid();
+            const likesData = await apiGetJson("/users/" + encodeURIComponent(uid) + "/likes/tracks");
+            const likedRefs = (likesData && likesData.result && likesData.result.library && Array.isArray(likesData.result.library.tracks))
+                ? likesData.result.library.tracks
                 : [];
-            const slice = likedItems.slice(offset, offset + pageSize);
-            const ids = [];
+            const pageSize = 100;
+            const slice = likedRefs.slice(offset, offset + pageSize);
+            const trackIds = [];
             for (let i = 0; i < slice.length; i++) {
-                if (slice[i] && slice[i].id) ids.push(String(slice[i].id));
+                const ref = slice[i];
+                if (!ref || ref.id === undefined || ref.id === null) continue;
+                const refId = String(ref.id).trim();
+                if (!refId) continue;
+                const albumId = (ref.albumId !== undefined && ref.albumId !== null && String(ref.albumId).trim() !== "")
+                    ? String(ref.albumId).trim()
+                    : "";
+                trackIds.push(albumId ? (refId + ":" + albumId) : refId);
             }
-            const tracks = ids.length > 0 ? await fetchYandexTracksByIds(ids) : [];
+            const tracks = await fetchTracksByIds(trackIds);
             const nextOffset = offset + slice.length;
             return {
-                id: "likes",
+                id: cleanId,
                 kind: "LIKED_TRACKS",
                 platform: "YANDEX_MUSIC",
-                name: "Мне нравится (Яндекс Музыка)",
+                name: "Мне нравится",
                 tracks: tracks,
-                nextCursor: nextOffset < likedItems.length ? String(nextOffset) : null,
-                totalCount: likedItems.length
+                nextCursor: (nextOffset < likedRefs.length && slice.length > 0) ? String(nextOffset) : null,
+                totalCount: likedRefs.length
             };
         }
 
-        const parts = String(collectionId || "").split(":");
-        if (parts.length < 2) {
-            throw new Error("Некорректный идентификатор плейлиста Яндекс Музыки");
+        if (cleanId.indexOf("playlist:") === 0) {
+            const parts = cleanId.split(":");
+            let uid = "";
+            let kind = "";
+            if (parts.length >= 3) {
+                uid = String(parts[1] || "").trim();
+                kind = parts.slice(2).join(":").trim();
+            } else {
+                uid = await fetchAccountUid();
+                kind = String(parts[1] || "").trim();
+            }
+            if (!uid || !kind) {
+                throw new Error("Некорректный идентификатор плейлиста: " + cleanId);
+            }
+
+            const data = await apiGetJson(
+                "/users/" + encodeURIComponent(uid) + "/playlists/" + encodeURIComponent(kind)
+            );
+            const pl = (data && data.result) || {};
+            const rawItems = Array.isArray(pl.tracks) ? pl.tracks : [];
+            const pageSize = 200;
+            const slice = rawItems.slice(offset, offset + pageSize);
+            const tracks = [];
+            const missingIds = [];
+
+            for (let i = 0; i < slice.length; i++) {
+                const entry = slice[i];
+                if (!entry) continue;
+                if (entry.track && typeof entry.track === "object") {
+                    const mapped = mapImportTrack(entry.track);
+                    if (mapped) tracks.push(mapped);
+                } else if (entry.id !== undefined && entry.id !== null) {
+                    const entryId = String(entry.id).trim();
+                    const albumId = (entry.albumId !== undefined && entry.albumId !== null && String(entry.albumId).trim() !== "")
+                        ? String(entry.albumId).trim()
+                        : "";
+                    if (entryId) missingIds.push(albumId ? (entryId + ":" + albumId) : entryId);
+                }
+            }
+
+            if (missingIds.length > 0) {
+                const batchSize = 100;
+                for (let j = 0; j < missingIds.length; j += batchSize) {
+                    const fetched = await fetchTracksByIds(missingIds.slice(j, j + batchSize));
+                    for (let k = 0; k < fetched.length; k++) {
+                        tracks.push(fetched[k]);
+                    }
+                }
+            }
+
+            const nextOffset = offset + slice.length;
+            const totalCount = Math.max(rawItems.length, Number(pl.trackCount || 0));
+            const result = {
+                id: cleanId,
+                kind: "PLAYLIST",
+                platform: "YANDEX_MUSIC",
+                name: pl.title ? String(pl.title).trim() : "Плейлист Яндекс Музыки",
+                tracks: tracks,
+                nextCursor: (nextOffset < rawItems.length && slice.length > 0) ? String(nextOffset) : null,
+                totalCount: totalCount
+            };
+            if (pl.description && String(pl.description).trim()) {
+                result.description = String(pl.description).trim();
+            }
+            return result;
         }
-        const owner = parts[0];
-        const kind = parts[1];
-        const data = await apiGetJsonOptionalAuth(
-            "/users/" + encodeURIComponent(owner) + "/playlists/" + encodeURIComponent(kind) + "?rich-tracks=false"
-        );
-        const pl = data && data.result ? data.result : null;
-        if (!pl) {
-            throw new Error("Плейлист не найден");
+
+        throw new Error("Неизвестный идентификатор коллекции Яндекс Музыки: " + cleanId);
+    },
+
+    async getHomeShelves(_libraryId) {
+        if (!hasOAuthToken()) {
+            return [];
         }
-        const rawRefs = Array.isArray(pl.tracks) ? pl.tracks : [];
-        const slice = rawRefs.slice(offset, offset + pageSize);
-        const ids = [];
-        for (let i = 0; i < slice.length; i++) {
-            const item = slice[i];
-            const id = item && item.id ? item.id : (item && item.track && item.track.id ? item.track.id : null);
-            if (id !== null && id !== undefined) ids.push(String(id));
+        const uid = await fetchAccountUid();
+        const likesData = await apiGetJson("/users/" + encodeURIComponent(uid) + "/likes/albums");
+        const rawList = Array.isArray(likesData && likesData.result)
+            ? likesData.result
+            : (likesData && likesData.result && likesData.result.library && Array.isArray(likesData.result.library.albums)
+                ? likesData.result.library.albums
+                : []);
+        if (rawList.length === 0) {
+            return [];
         }
-        const tracks = ids.length > 0 ? await fetchYandexTracksByIds(ids) : [];
-        const nextOffset = offset + slice.length;
+
+        const albums = [];
+        const missingIds = [];
+        const seenMissing = {};
+        for (let i = 0; i < rawList.length; i++) {
+            const entry = rawList[i];
+            if (!entry || typeof entry !== "object") continue;
+            const candidate = (entry.album && typeof entry.album === "object") ? entry.album : entry;
+            if (candidate.title) {
+                albums.push(candidate);
+            } else if (candidate.id !== undefined && candidate.id !== null) {
+                const refId = String(candidate.id).trim();
+                if (refId && !seenMissing[refId]) {
+                    seenMissing[refId] = true;
+                    missingIds.push(refId);
+                }
+            }
+        }
+
+        if (missingIds.length > 0) {
+            const hydrated = await fetchAlbumsByIds(missingIds);
+            for (let j = 0; j < hydrated.length; j++) {
+                albums.push(hydrated[j]);
+            }
+        }
+
+        const items = [];
+        const seenIds = {};
+        for (let k = 0; k < albums.length; k++) {
+            const album = albums[k];
+            if (classifyYandexAlbum(album) !== "audiobook") continue;
+            const mapped = mapAudiobookSummary(album);
+            if (!mapped || seenIds[mapped.externalId]) continue;
+            seenIds[mapped.externalId] = true;
+            items.push(mapped);
+            if (items.length >= 100) break;
+        }
+
+        if (items.length === 0) {
+            return [];
+        }
+        return [
+            {
+                id: "ym_liked_audiobooks",
+                title: "Мои аудиокниги · Яндекс Музыка",
+                items: items
+            }
+        ];
+    },
+
+    async searchAudiobooks(query, opts) {
+        const cleanQuery = String(query || "").trim();
+        if (!cleanQuery) {
+            return { items: [], hasMore: false };
+        }
+        requireOAuthToken();
+
+        const options = (opts && typeof opts === "object") ? opts : {};
+        const rawLimit = Number(options.limit);
+        const limit = Math.max(1, Math.min(50, Math.floor(isFinite(rawLimit) && rawLimit > 0 ? rawLimit : 25)));
+        const rawPage = Number(options.page);
+        const pageOneBased = Math.max(1, Math.floor(isFinite(rawPage) && rawPage > 0 ? rawPage : 1));
+        const ymPage = Math.max(0, pageOneBased - 1);
+
+        const items = [];
+        const seenIds = {};
+        let overflow = false;
+        let podcastHasMore = false;
+        let albumHasMore = false;
+        let lastError = null;
+        let anySucceeded = false;
+
+        function appendCandidates(candidates) {
+            for (let i = 0; i < candidates.length; i++) {
+                const raw = candidates[i];
+                if (classifyYandexAlbum(raw) !== "audiobook") continue;
+                const mapped = mapAudiobookSummary(raw);
+                if (!mapped || seenIds[mapped.externalId]) continue;
+                seenIds[mapped.externalId] = true;
+                if (items.length < limit) {
+                    items.push(mapped);
+                } else {
+                    overflow = true;
+                }
+            }
+        }
+
+        try {
+            const podcastPath = "/search?text=" + encodeURIComponent(cleanQuery) +
+                "&page=" + ymPage +
+                "&type=podcast";
+            const podcastData = await apiGetJson(podcastPath);
+            anySucceeded = true;
+            appendCandidates(extractSearchAlbumCandidates(podcastData));
+            const pRes = (podcastData && podcastData.result) || {};
+            podcastHasMore = searchBucketHasMore(pRes.podcasts, ymPage) || searchBucketHasMore(pRes.albums, ymPage);
+        } catch (err) {
+            if (isAuthError(err)) throw err;
+            lastError = err;
+            host.log("WARN", "searchAudiobooks type=podcast failed: " + (err && err.message ? err.message : err));
+        }
+
+        if (items.length < limit) {
+            try {
+                const albumPath = "/search?text=" + encodeURIComponent(cleanQuery) +
+                    "&page=" + ymPage +
+                    "&type=album";
+                const albumData = await apiGetJson(albumPath);
+                anySucceeded = true;
+                appendCandidates(extractSearchAlbumCandidates(albumData));
+                const aRes = (albumData && albumData.result) || {};
+                albumHasMore = searchBucketHasMore(aRes.albums, ymPage) || searchBucketHasMore(aRes.podcasts, ymPage);
+            } catch (err) {
+                if (isAuthError(err)) throw err;
+                lastError = err;
+                host.log("WARN", "searchAudiobooks type=album failed: " + (err && err.message ? err.message : err));
+            }
+        }
+
+        if (!anySucceeded && lastError) {
+            throw lastError;
+        }
+
+        const hasMore = Boolean(overflow || podcastHasMore || albumHasMore);
         return {
-            id: collectionId,
-            kind: "PLAYLIST",
-            platform: "YANDEX_MUSIC",
-            name: pl.title ? String(pl.title).trim() : "Плейлист Яндекс Музыки",
-            description: pl.description ? String(pl.description).trim() : null,
-            tracks: tracks,
-            nextCursor: nextOffset < rawRefs.length ? String(nextOffset) : null,
-            totalCount: rawRefs.length
+            items: items,
+            nextCursor: hasMore ? String(pageOneBased + 1) : null,
+            hasMore: hasMore
         };
+    },
+
+    async getAudiobookDetail(externalId) {
+        const cleanId = String(externalId || "").trim();
+        if (!cleanId) {
+            throw new Error("externalId не указан");
+        }
+        const data = await apiGetJson(
+            "/albums/" + encodeURIComponent(cleanId) +
+            "/with-tracks?resumeStream=true&richTracks=true&withListeningFinished=true"
+        );
+        const album = data && data.result;
+        if (!album || !album.title) {
+            return null;
+        }
+
+        const parts = [];
+        let totalDurationMs = 0;
+        const volumes = Array.isArray(album.volumes) ? album.volumes : [];
+        let unitIndex = 0;
+        for (let v = 0; v < volumes.length; v++) {
+            const volume = Array.isArray(volumes[v]) ? volumes[v] : [];
+            for (let t = 0; t < volume.length; t++) {
+                const rawTrack = volume[t];
+                if (!rawTrack || rawTrack.id === undefined || rawTrack.id === null) continue;
+                const partTitle = buildTitleWithVersion(rawTrack.title || rawTrack.name, rawTrack.version) ||
+                    ("Часть " + (unitIndex + 1));
+                const rawDur = Number(rawTrack.durationMs || 0);
+                const partDurationMs = isFinite(rawDur) && rawDur > 0 ? Math.round(rawDur) : 0;
+                totalDurationMs += partDurationMs;
+                parts.push({
+                    partId: String(rawTrack.id),
+                    title: partTitle,
+                    unitIndex: unitIndex,
+                    discNumber: v + 1,
+                    durationMs: partDurationMs
+                });
+                unitIndex++;
+            }
+        }
+
+        const albumDurationRaw = Number(album.durationMs || 0);
+        const effectiveDurationMs = totalDurationMs > 0
+            ? totalDurationMs
+            : (isFinite(albumDurationRaw) && albumDurationRaw > 0 ? Math.round(albumDurationRaw) : 0);
+
+        const detail = {
+            externalId: String(album.id !== undefined && album.id !== null ? album.id : cleanId),
+            title: buildTitleWithVersion(album.title, album.version),
+            durationMs: effectiveDurationMs,
+            kind: "AUDIOBOOK",
+            parts: parts,
+            chapters: []
+        };
+        const author = extractAlbumAuthor(album);
+        if (author) detail.author = author;
+        const coverUri = ensureHttpsUrl(formatCoverUri(album.coverUri || album.ogImage));
+        if (coverUri) detail.coverUri = coverUri;
+        const releaseYear = extractReleaseYear(album);
+        if (releaseYear) detail.releaseYear = releaseYear;
+        const rawDescription = album.description || album.shortDescription;
+        if (rawDescription && String(rawDescription).trim()) {
+            detail.description = String(rawDescription).trim();
+        }
+        return detail;
+    },
+
+    async resolveAudiobookStream(externalId, partId, _qualityTier) {
+        const cleanExtId = String(externalId || "").trim();
+        requireOAuthToken();
+
+        let trackId = (partId !== undefined && partId !== null) ? String(partId).trim() : "";
+        if (!trackId) {
+            if (!cleanExtId) {
+                throw new Error("externalId или partId не указан");
+            }
+            const detail = await this.getAudiobookDetail(cleanExtId);
+            if (!detail || !Array.isArray(detail.parts) || detail.parts.length === 0 || !detail.parts[0].partId) {
+                throw new Error("Не найдены части аудиокниги " + cleanExtId);
+            }
+            trackId = String(detail.parts[0].partId).trim();
+        }
+
+        const resolved = await resolveFallbackViaDownloadInfo(trackId);
+        const safeUrl = ensureHttpsUrl(resolved && resolved.url);
+        if (!safeUrl) {
+            throw new Error("Небезопасный URL потока аудиокниги для части " + trackId);
+        }
+        resolved.url = safeUrl;
+        return resolved;
     }
 };
-
-function parseYandexPlaylistUrl(rawUrl) {
-    const url = String(rawUrl || "").trim();
-    const userMatch = /^https?:\/\/music\.yandex\.(?:ru|com|by|kz)\/users\/([^/?#]+)\/playlists\/(\d+)/i.exec(url);
-    if (userMatch) {
-        return {
-            type: "owner_kind",
-            owner: decodeURIComponent(userMatch[1]),
-            kind: userMatch[2]
-        };
-    }
-    const uuidMatch = /^https?:\/\/music\.yandex\.(?:ru|com|by|kz)\/playlists\/([a-zA-Z0-9._-]+)/i.exec(url);
-    if (uuidMatch) {
-        return {
-            type: "uuid",
-            uuid: uuidMatch[1]
-        };
-    }
-    return null;
-}
-
-async function apiGetJsonOptionalAuth(pathWithQuery) {
-    const raw = host.kvGet("oauth_token");
-    const token = raw === null || raw === undefined ? "" : String(raw).trim();
-    if (token) {
-        return await apiGetJson(pathWithQuery);
-    }
-    const response = await host.httpFetch(YANDEX_API_BASE + pathWithQuery, {
-        method: "GET",
-        headers: {
-            "X-Yandex-Music-Client": YANDEX_CLIENT_HEADER,
-            "Accept": "application/json"
-        }
-    });
-    if (!response || !response.ok) {
-        const status = response ? response.status : 0;
-        throw new Error("Yandex Music API error HTTP " + status);
-    }
-    return JSON.parse(response.body);
-}
-
-async function fetchYandexTracksByIds(ids) {
-    const raw = host.kvGet("oauth_token");
-    const token = raw === null || raw === undefined ? "" : String(raw).trim();
-    const headers = {
-        "X-Yandex-Music-Client": YANDEX_CLIENT_HEADER,
-        "Content-Type": "application/x-www-form-urlencoded",
-        "Accept": "application/json"
-    };
-    if (token) {
-        headers["Authorization"] = "OAuth " + token;
-    }
-    const body = "track-ids=" + encodeURIComponent(ids.join(","));
-    const response = await host.httpFetch(YANDEX_API_BASE + "/tracks", {
-        method: "POST",
-        headers: headers,
-        body: body
-    });
-    if (!response || !response.ok) {
-        const status = response ? response.status : 0;
-        throw new Error("Yandex Music /tracks HTTP " + status);
-    }
-    const parsed = JSON.parse(response.body);
-    const list = parsed && Array.isArray(parsed.result) ? parsed.result : [];
-    const out = [];
-    for (let i = 0; i < list.length; i++) {
-        const mapped = mapYandexImportTrack(list[i]);
-        if (mapped) out.push(mapped);
-    }
-    return out;
-}
-
-function mapYandexImportTrack(rawTrack) {
-    if (!rawTrack || !rawTrack.title) return null;
-    const title = buildTitleWithVersion(rawTrack.title, rawTrack.version);
-    if (!title) return null;
-    const artist = joinArtists(rawTrack.artists, "Unknown Artist");
-    const firstAlbum = Array.isArray(rawTrack.albums) && rawTrack.albums.length > 0 ? rawTrack.albums[0] : null;
-    const albumTitle = firstAlbum && firstAlbum.title ? String(firstAlbum.title).trim() : null;
-    const coverUri = formatCoverUri(rawTrack.coverUri || (firstAlbum && firstAlbum.coverUri));
-    const durationMs = typeof rawTrack.durationMs === "number" ? Math.max(0, Math.round(rawTrack.durationMs)) : 0;
-    const idStr = rawTrack.id !== undefined && rawTrack.id !== null ? String(rawTrack.id) : null;
-    return {
-        title: title,
-        artist: artist,
-        albumTitle: albumTitle,
-        durationMs: durationMs,
-        coverUri: coverUri,
-        sourcePlatform: "YANDEX_MUSIC",
-        sourceExternalId: idStr,
-        sourceUrl: idStr ? ("https://music.yandex.ru/track/" + idStr) : null
-    };
-}
