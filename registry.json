@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Kanso Community Extensions",
-  "updated_at": "2026-12-28T12:21:51Z",
+  "updated_at": "2026-12-28T15:49:21Z",
   "extensions": [
     {
       "id": "acrcloud.recognition",
@@ -49,6 +49,27 @@
       "min_app_version": "3.9.0"
     },
     {
+      "id": "calibreweb.ebooks",
+      "name": "calibreweb.ebooks",
+      "display_name": "Calibre-Web / OPDS Server",
+      "version": "1.0.0",
+      "description": "Connects to any self-hosted Calibre-Web, Kavita, Komga, or OPDS 1.2 book server (supports HTTPS, LAN HTTP, and optional Basic Auth).",
+      "runtime": "javascript",
+      "category": "ebooks",
+      "tags": [
+        "ebooks",
+        "epub",
+        "fb2",
+        "opds",
+        "calibre-web",
+        "kavita",
+        "self-hosted"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/calibreweb.ebooks.hifiext",
+      "sha256": "12c6d59bfdb81f1c339166cef0bbe0f9477f7e9f488c8a3b8d29087d56a047a8",
+      "min_app_version": "5.0.0"
+    },
+    {
       "id": "custom.recognition",
       "name": "custom.recognition",
       "display_name": "Custom Recognition Webhook",
@@ -94,6 +115,27 @@
       "min_app_version": "3.2.1"
     },
     {
+      "id": "gutenberg.ebooks",
+      "name": "gutenberg.ebooks",
+      "display_name": "Project Gutenberg (Gutendex)",
+      "version": "1.0.0",
+      "description": "70,000+ free public-domain EPUB and TXT books via the open Gutendex JSON API (Project Gutenberg). Supports Russian, English, German, French, Spanish, and self-hosted Gutendex mirrors.",
+      "runtime": "javascript",
+      "category": "ebooks",
+      "tags": [
+        "ebooks",
+        "epub",
+        "txt",
+        "gutenberg",
+        "gutendex",
+        "public-domain",
+        "free"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/gutenberg.ebooks.hifiext",
+      "sha256": "6e534ba8faa2fba93cb5529d42a4bac49f9a46ac0c5d5c684fd826259ab64730",
+      "min_app_version": "5.0.0"
+    },
+    {
       "id": "internetarchive.audiobooks",
       "name": "internetarchive.audiobooks",
       "display_name": "Internet Archive Audiobooks",
@@ -110,6 +152,26 @@
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/internetarchive.audiobooks.hifiext",
       "sha256": "807a77aaeb0e89600af42dd41c9a7c59f6b8ebee78a6569063c6bfb57721af6c",
       "min_app_version": "3.9.0"
+    },
+    {
+      "id": "internetarchive.ebooks",
+      "name": "internetarchive.ebooks",
+      "display_name": "Internet Archive E-books",
+      "version": "1.0.0",
+      "description": "Free public-domain EPUB and TXT books from Internet Archive (archive.org) with shelves, search, metadata enrichment, and direct downloads.",
+      "runtime": "javascript",
+      "category": "ebooks",
+      "tags": [
+        "ebooks",
+        "epub",
+        "txt",
+        "archive-org",
+        "public-domain",
+        "free"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/internetarchive.ebooks.hifiext",
+      "sha256": "5140b62f2d50ae44b5163ef38759f7dedd66353739171abea1e40653254cca52",
+      "min_app_version": "5.0.0"
     },
     {
       "id": "librivox.audiobooks",
@@ -264,6 +326,26 @@
       "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/spotify.import.hifiext",
       "sha256": "0a05941affac68681c8d3a27c01db2e8d5c9d8cf2809c4fdee490158b98ae722",
       "min_app_version": "1.0.0"
+    },
+    {
+      "id": "standardebooks.ebooks",
+      "name": "standardebooks.ebooks",
+      "display_name": "Standard Ebooks",
+      "version": "1.0.0",
+      "description": "Carefully formatted, proofread public-domain EPUB editions from Standard Ebooks (standardebooks.org) via OPDS 1.2.",
+      "runtime": "javascript",
+      "category": "ebooks",
+      "tags": [
+        "ebooks",
+        "epub",
+        "standard-ebooks",
+        "public-domain",
+        "typography",
+        "free"
+      ],
+      "download_url": "https://raw.githubusercontent.com/Wollmax/Kanso-Extensions/main/dist/standardebooks.ebooks.hifiext",
+      "sha256": "ae43ec78fd1db8d567eb693496cf7f9ad38e4d7ddbf5d26d9ee2f33ec4eb2bf7",
+      "min_app_version": "5.0.0"
     },
     {
       "id": "vk.import",
